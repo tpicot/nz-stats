@@ -8,7 +8,7 @@ from decimal import Decimal
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 from openpyxl import load_workbook
 
@@ -37,7 +37,8 @@ class Links(HTMLParser):
 
 
 def fetch(url, limit):
-    with urlopen(url, timeout=30) as response:
+    request = Request(url, headers={"User-Agent": "The-Crown-Ledger/1.0 (+https://github.com/tpicot/nz-stats)"})
+    with urlopen(request, timeout=30) as response:
         if urlsplit(response.geturl()).netloc != HOST:
             raise ValueError(f"Unexpected download host for {url}")
         payload = response.read(limit + 1)

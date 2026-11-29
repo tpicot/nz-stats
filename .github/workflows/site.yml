@@ -41,17 +41,20 @@ jobs:
         run: |
           node --check site/dashboard.js
           python scripts/build_site.py --standalone offline/the-crown-ledger.html
-      - name: Verify browser initialization on desktop and mobile
+      - name: Verify dashboard interactions on desktop and mobile
         run: |
+          cp tests/browser.js dist/smoke.js
+          sed 's|</body>|<script defer src="smoke.js"></script></body>|' dist/index.html > dist/smoke.html
           python -m http.server 8088 --bind 127.0.0.1 --directory dist &
           server=$!
-          trap 'kill "$server"' EXIT
+          trap 'kill "$server"; rm -f dist/smoke.js dist/smoke.html' EXIT
           curl --fail --retry 5 --retry-connrefused --silent http://127.0.0.1:8088/data.json >/dev/null
           for viewport in 1280,900 390,844; do
             google-chrome --headless --disable-dev-shm-usage --no-sandbox --virtual-time-budget=8000 \
-              --window-size="$viewport" --dump-dom http://127.0.0.1:8088/ > smoke.html
+              --window-size="$viewport" --dump-dom http://127.0.0.1:8088/smoke.html > smoke.html
             test "$(grep -o '<canvas' smoke.html | wc -l)" -ge 6
             grep -q 'id="status" role="status" hidden' smoke.html
+            grep -q 'data-smoke="passed"' smoke.html || { grep -o 'data-smoke-error="[^"]*"' smoke.html; exit 1; }
           done
       - name: Verify offline dashboard in the browser
         run: |

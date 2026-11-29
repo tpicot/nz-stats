@@ -1,0 +1,59 @@
+"use strict";
+
+// This file is loaded after the dashboard script on a temporary CI page.
+const timer = setInterval(() => {
+  if (!document.getElementById("status").hidden) return;
+  clearInterval(timer);
+  const assert = (condition, message) => {
+    if (!condition) throw new Error(message);
+  };
+  function choose(id, value) {
+    const select = document.getElementById(id);
+    select.value = value;
+    assert(select.value === value, `Option ${value} is missing from ${id}`);
+    select.dispatchEvent(new Event("change"));
+  }
+  try {
+    assert(charts.size === 6, "Expected six charts");
+    assert(window.innerWidth + 1 >= document.documentElement.scrollWidth, "Page overflows its viewport");
+    const growthBase = exportsByFigure.get("growth").slice(1).filter(([year]) => year === 2018);
+    assert(growthBase.length === 5 && growthBase.every((row) => row[3] === 0), "Baseline does not rebase all five series");
+    assert(charts.get("growth").getOption().series[0].markArea.data
+      .some(([left]) => left.xAxis === Date.parse("2023-11-27")), "Government shading lost the exact transition date");
+
+    choose("baseline", "2020");
+    assert(exportsByFigure.get("growth").slice(1).every(([year]) => year >= 2020), "Growth predates the new baseline");
+    choose("bridge-unit", "gdp");
+    const bridge = exportsByFigure.get("bridge").slice(1);
+    assert(bridge.some(([label]) => label.includes("subtotal")), "Bridge lacks a government subtotal");
+    assert(bridge.every((row) => row.at(-1) === "pp of GDP"), "Bridge units did not change");
+    assert(bridge.some((row) => row[0] === "June 2023 subtotal"), "Bridge did not anchor the 2023 handover");
+    choose("start-year", "1994");
+    assert(exportsByFigure.get("bridge").some(([label]) => label === "Net FX losses / gains"), "Bridge omits old-GAAP FX line");
+    choose("debt-unit", "capita");
+    assert(exportsByFigure.get("debt").at(-1)[3] > 30000, "Per-capita debt was not calculated in dollars");
+    choose("debt-unit", "real");
+    const real = exportsByFigure.get("debt").at(-1);
+    const observed = actualByYear.get(real[0]).values;
+    const expected = observed.net_core_debt / 1000 * latestFiscal.values.cpi / observed.cpi;
+    assert(Math.abs(real[3] - expected) < 1e-9, "Real debt did not use base-year CPI");
+    choose("debt-unit", "gdp");
+    const vintage = [...document.getElementById("forecast").options].at(-1).value;
+    if (vintage) {
+      choose("forecast", vintage);
+      assert(exportsByFigure.get("debt").some(([year, status]) => year > latestFiscal.year && status === vintage),
+        "Forecast vintage was not rendered");
+      assert(charts.get("debt").getOption().series.some((series) => series.lineStyle.type === "dashed"),
+        "Forecast line is not dashed");
+    }
+    choose("composition-unit", "nominal");
+    assert(exportsByFigure.get("composition").at(-1).at(-1) === "NZ$bn", "Composition unit did not change");
+    document.getElementById("reset").click();
+    assert(document.getElementById("baseline").value === "2018", "Reset did not restore the baseline");
+    assert(charts.get("growth").getDataURL({ type: "png" }).startsWith("data:image/png"), "PNG export failed");
+    document.body.dataset.smoke = "passed";
+  } catch (error) {
+    document.body.dataset.smoke = "failed";
+    document.body.dataset.smokeError = error.message;
+  }
+}, 20);
