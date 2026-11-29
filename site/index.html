@@ -18,6 +18,7 @@
         <a href="#spending">Spending</a>
         <a href="#debt">Debt</a>
         <a href="#fiscal">Fiscal balance</a>
+        <a href="#taxation">Taxation</a>
         <a href="#data">Data</a>
       </nav>
     </div>
@@ -92,7 +93,7 @@
             <div><h3>Has government spending outgrown New Zealand?</h3>
               <p>Compare core Crown spending in real dollars per person, in nominal dollars, or as a share of the economy.</p></div>
             <div class="chart-controls">
-              <label>Measure<select id="spending-view"><option value="real">Real NZ$ per person</option><option value="nominal">Nominal NZ$ billion</option><option value="gdp">Share of GDP</option><option value="comparison">Growth comparison</option></select></label>
+              <label>Measure<select id="spending-view"><option value="real">Real NZ$ per person</option><option value="nominal">Nominal NZ$ billion</option><option value="gdp">Share of GDP</option><option value="real_index">Real spending by function (indexed)</option><option value="comparison">Growth comparison</option></select></label>
               <label id="spending-baseline-control" hidden>Baseline<select id="baseline"></select></label>
             </div>
           </div>
@@ -102,8 +103,11 @@
 
         <div class="chart-grid">
           <section id="size" class="figure">
-            <div class="figure-heading"><div><h3>Size of government</h3><p>Core Crown expenses as a share of GDP, with finance costs shown separately.</p></div></div>
-            <div id="size-chart" class="chart"></div><p class="note">Finance costs follow Treasury’s published expense classification. Forecast vintages show total expenses where a comparable finance-cost breakdown is unavailable.</p>
+            <div class="figure-heading"><div><h3>Size of government</h3><p>Core Crown expenses, with finance costs shown separately.</p></div>
+              <label>Measure<select id="size-unit"><option value="gdp">Share of GDP</option><option value="nominal">Nominal NZ$ billion</option><option value="real">Real NZ$ billion</option><option value="capita">Real NZ$ per person</option></select></label>
+            </div>
+            <label class="checkbox"><input type="checkbox" id="size-full" checked> Show full available history</label>
+            <div id="size-chart" class="chart"></div><p id="size-basis" class="note"></p><p class="note">Treasury’s finance costs include costs beyond coupon interest. Forecast vintages show total expenses where a comparable finance-cost breakdown is unavailable.</p>
             <div class="figure-footer" data-figure="size"></div>
           </section>
 
@@ -120,7 +124,10 @@
         <section id="spending-bridge" class="figure">
           <div class="figure-heading">
             <div><h3>What changed spending</h3><p>Compare annual expenses by function, with subtotals at the June observations used for government handovers.</p></div>
-            <label>Measure<select id="bridge-unit"><option value="nominal">NZ$ billion</option><option value="gdp">Percentage points of GDP</option></select></label>
+            <div class="chart-controls">
+              <label>Measure<select id="bridge-unit"><option value="gdp">Percentage points of GDP</option><option value="nominal">Nominal NZ$ billion</option><option value="real">Real NZ$ billion</option><option value="capita">Real NZ$ per person</option><option value="annualised">Annualised real growth</option></select></label>
+              <label>Chart<select id="bridge-view"><option value="waterfall">Waterfall</option><option value="grouped">Grouped bars</option></select></label>
+            </div>
           </div>
           <div id="bridge-chart" class="chart bridge"></div><p id="bridge-note" class="note"></p>
           <p class="note">Each handover is anchored to the June observation ending on or before the transition. Bars describe changes over each interval. Policy inherited from earlier governments, economic conditions and other factors can affect spending.</p>
@@ -130,17 +137,27 @@
 
       <section id="debt" class="figure">
         <div class="figure-heading">
-          <div><h2>Government indebtedness</h2><p>Annual June-end net core Crown debt under Treasury’s current definition.</p></div>
-          <label>Measure<select id="debt-unit"><option value="gdp">Share of GDP</option><option value="nominal">Nominal NZ$ billion</option><option value="real">Real NZ$ billion</option><option value="capita">NZ$ per person</option></select></label>
+          <div><h2>Government indebtedness</h2><p>June-end debt under the selected Treasury definition.</p></div>
+          <div class="chart-controls"><label>Debt definition<select id="debt-series"><option value="net_core_debt">Net core Crown debt</option><option value="gross_debt">Gross debt</option><option value="net_debt">Consolidated net debt</option><option value="former_net_core_debt">Former net core Crown debt</option></select></label>
+          <label>Measure<select id="debt-unit"><option value="gdp">Share of GDP</option><option value="nominal">Nominal NZ$ billion</option><option value="real">Real NZ$ billion</option><option value="capita">Real NZ$ per person</option></select></label></div>
         </div>
         <div id="debt-chart" class="chart"></div><p id="debt-note" class="note"></p>
         <div class="figure-footer" data-figure="debt"></div>
       </section>
 
       <section id="fiscal" class="figure">
-        <div class="figure-heading"><div><h2>Fiscal performance</h2><p>Revenue, expenses and fiscal balances as shares of GDP.</p></div></div>
-        <div id="fiscal-chart" class="chart"></div><p class="note">The operating balance covers the total Crown. The core Crown primary balance equals revenue minus expenses plus finance costs minus interest revenue. Verified inputs are available from 2018.</p>
+        <div class="figure-heading"><div><h2>Fiscal balance</h2><p>Annual surplus or deficit under the selected measure.</p></div>
+          <label>Measure<select id="fiscal-series"><option value="obegalx">OBEGAL excluding ACC</option><option value="obegal">OBEGAL</option><option value="primary">Core Crown primary balance</option><option value="cyclic_obegalx">Cyclically adjusted OBEGALx</option><option value="structural_obegalx">Structural OBEGALx</option><option value="operating_balance">Total Crown operating balance</option></select></label>
+        </div>
+        <div id="fiscal-chart" class="chart"></div><p id="fiscal-basis" class="note"></p>
         <div class="figure-footer" data-figure="fiscal"></div>
+      </section>
+      <section id="taxation" class="figure">
+        <div class="figure-heading"><div><h2>Taxation and revenue</h2><p>Core Crown tax revenue and total core Crown revenue.</p></div>
+          <label>Measure<select id="tax-unit"><option value="gdp">Share of GDP</option><option value="nominal">Nominal NZ$ billion</option><option value="real">Real NZ$ billion</option><option value="capita">Real NZ$ per person</option></select></label>
+        </div>
+        <div id="tax-chart" class="chart"></div><p id="tax-basis" class="note"></p>
+        <div class="figure-footer" data-figure="tax"></div>
       </section>
     </div>
 

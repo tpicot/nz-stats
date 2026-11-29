@@ -13,6 +13,7 @@ const number = (value, digits = 1) => new Intl.NumberFormat("en-NZ", {
   maximumFractionDigits: digits, minimumFractionDigits: digits,
 }).format(value);
 const defs = {
+  non_interest: "Expenses excluding finance costs", prices_population: "CPI × population", housing: "Housing and community development",
   expenses: "Core Crown expenses", net_core_debt: "Net core Crown debt", cpi: "Consumer prices",
   population: "Population", stats_gdp: "Nominal GDP", revenue: "Core Crown revenue",
   primary: "Core Crown primary balance", operating_balance: "Total Crown operating balance",
@@ -28,10 +29,11 @@ const sources = {
   stats: ["Stats NZ", "https://www.stats.govt.nz/"],
   population: ["Stats NZ population estimates", "https://www.stats.govt.nz/topics/population/"],
   demographics: ["Stats NZ population summary workbook", "https://www.stats.govt.nz/assets/Topics/Population/Summary-figures-for-the-NZ-population-1991-2025-update.xlsx"],
+  structural: ["Treasury PREFU underlying fiscal position", "https://www.treasury.govt.nz/publications/efu/supplementary-information-pre-election-economic-and-fiscal-update-2026"],
   annual: ["Treasury annual statements", "https://www.treasury.govt.nz/publications/financial-statements-government/year-end-financial-statements"],
   forecast: ["Treasury forecast vintages", "https://www.treasury.govt.nz/publications/budgets/forecasts"],
 };
-const names = ["growth", "bridge", "size", "debt", "fiscal", "composition",
+const names = ["growth", "bridge", "size", "debt", "fiscal", "tax", "composition",
   "population", "population-change", "population-profile"];
 const charts = new Map();
 const exportsByFigure = new Map();
@@ -67,6 +69,25 @@ function footer(name, keys) {
     [link.textContent, link.href] = sources[key];
     attribution.append(link);
   });
+  const releaseIDs = {
+    treasury: [data.fiscal_release],
+    structural: ["treasury_prefu2026_adjusted"],
+    forecast: Object.keys(data.forecasts),
+    annual: data.actual.flatMap((row) => ["housing", "interest_revenue", "nz_superannuation"]
+      .map((id) => row.sources[id]?.[0]).filter(Boolean)),
+    stats: Object.keys(data.releases).filter((release) => /^stats_(cpi|gdp|population)_/.test(release)),
+    population: Object.keys(data.releases).filter((release) => release.startsWith("stats_population_")),
+    demographics: Object.keys(data.releases).filter((release) => release.startsWith("stats_demographics_")),
+  };
+  const releaseDates = keys.flatMap((key) => releaseIDs[key] ?? []).map((release) => data.releases[release])
+    .filter(Boolean).map((release) => release.publication_date || release.retrieval_date).sort();
+  if (releaseDates.length) {
+    const when = new Date(releaseDates.at(-1));
+    const label = new Intl.DateTimeFormat("en-NZ", { dateStyle: "medium", timeZone: "UTC" }).format(when);
+    const update = document.createElement("div");
+    update.textContent = `Latest source release or snapshot ${label}`;
+    attribution.append(update);
+  }
   const controls = document.createElement("div");
   controls.className = "actions";
   for (const [label, handler] of [
@@ -139,7 +160,8 @@ function baseLine(name, colour, points, options = {}) {
 }
 
 function timeChart(id, labels, calculate, unit, options = {}) {
-  const from = Math.min(settings.to - 1, Math.max(settings.from, options.minYear ?? settings.from));
+  const start = options.start ?? settings.from;
+  const from = Math.min(settings.to - 1, Math.max(start, options.minYear ?? start));
   const actual = data.actual.filter((row) => row.year >= from && row.year <= settings.to);
   const last = latestFiscal;
   const forecast = settings.forecast && options.forecast
@@ -155,7 +177,7 @@ function timeChart(id, labels, calculate, unit, options = {}) {
     const projected = points(forecast, key);
     const lines = [];
     observed.forEach(([when, value]) => {
-      if (value != null) values.push([new Date(when).getUTCFullYear(), "actual", name, value, unit]);
+      if (value != null) values.push([new Date(when).getUTCFullYear(), options.observedStatus ?? "actual", name, value, unit]);
     });
     projected.forEach(([when, value]) => {
       if (value != null) values.push([new Date(when).getUTCFullYear(), settings.forecast, name, value, unit]);
@@ -163,15 +185,24 @@ function timeChart(id, labels, calculate, unit, options = {}) {
     if (observed.some(([, value]) => value != null)) {
       const stack = options.stack ? { stack: "functions", stackStrategy: "all", areaStyle: { opacity: 0.84 },
         lineStyle: { width: 0.9 } } : {};
-      lines.push(baseLine(name, colour, observed, stack));
+      if (options.bars) {
+        lines.push({ name, type: "bar", data: observed, barMaxWidth: 24, itemStyle: { color: colour } });
+      } else {
+        lines.push(baseLine(name, colour, observed, stack));
+      }
     }
     if (projected.some(([, value]) => value != null)) {
       const anchor = calculate(key, last.values, last.year);
       const connected = anchor != null && last.year >= settings.from
         ? [[tick(last.year), anchor], ...projected] : projected;
-      lines.push(baseLine(`${name} · forecast`, colour, connected, {
-        lineStyle: { color: colour, width: 2.2, type: "dashed" },
-      }));
+      if (options.bars) {
+        lines.push({ name: `${name} · forecast`, type: "bar", data: projected, barMaxWidth: 24,
+          itemStyle: { color: "#fff", borderColor: colour, borderWidth: 1.4, borderType: "dashed" } });
+      } else {
+        lines.push(baseLine(`${name} · forecast`, colour, connected, {
+          lineStyle: { color: colour, width: 2.2, type: "dashed" },
+        }));
+      }
     }
     return lines;
   });
@@ -183,6 +214,13 @@ function timeChart(id, labels, calculate, unit, options = {}) {
     return;
   }
   series[0].markArea = { silent: true, label: { show: false }, data: governmentAreas(min, max) };
+  if (options.shocks) {
+    const shocks = [[2008, "GFC"], [2011, "Canterbury earthquakes"], [2020, "COVID-19"]];
+    series[0].markLine = { silent: true, symbol: "none", label: { show: false },
+      lineStyle: { color: "#788b86", type: "dotted" },
+      data: shocks.filter(([year]) => year > from && year < settings.to)
+        .map(([year, name]) => ({ name, xAxis: tick(year) })) };
+  }
   chart.setOption({
     useUTC: true, animation: false, backgroundColor: "#ffffff",
     aria: { enabled: true },
@@ -213,9 +251,14 @@ function timeChart(id, labels, calculate, unit, options = {}) {
 function bridge() {
   const id = "bridge";
   const chart = charts.get(id);
-  const unit = settings.bridgeUnit === "gdp" ? "pp of GDP" : "NZ$bn";
+  const measure = settings.bridgeUnit;
+  const annualised = measure === "annualised";
+  const grouped = annualised || $("bridge-view").value === "grouped";
+  $("bridge-view").disabled = annualised;
+  const unit = annualised ? "% per year" : measure === "gdp" ? "pp of GDP" : flowUnits[measure];
   const matching = data.actual.filter((row) => row.year >= settings.from && row.year <= settings.to
-    && Number.isFinite(row.values.expenses) && data.functions.every((key) => Number.isFinite(row.values[key])));
+    && flowMeasure(measure, row.values.expenses, row.values) != null
+    && data.functions.every((key) => Number.isFinite(row.values[key])));
   const first = matching[0];
   const last = matching.at(-1);
   const headers = ["label", "from_fiscal_year", "to_fiscal_year", "lead_party", "bar_start", "bar_end", "value", "unit"];
@@ -225,25 +268,37 @@ function bridge() {
     chart.setOption({ animation: false, title: { text: "No bridge for this range", left: "center", top: "middle" } }, true);
     return;
   }
-  const divide = (value, row) => settings.bridgeUnit === "gdp" ? pct(value, row.values.gdp) : billions(value);
-  const value = (row, key) => divide(row.values[key] ?? 0, row);
+  const value = (row, key) => {
+    const amount = key === "other_functions" && housing
+      ? row.values.other_functions - row.values.housing : row.values[key] ?? 0;
+    return flowMeasure(measure, amount, row.values);
+  };
+  const changeBetween = (a, b, key) => {
+    const firstValue = value(a, key);
+    const lastValue = value(b, key);
+    if (!annualised) return lastValue - firstValue;
+    return firstValue > 0 && lastValue >= 0 ? 100 * ((lastValue / firstValue) ** (1 / (b.year - a.year)) - 1) : null;
+  };
   const handovers = data.governments.filter((term, i) => i && term.lead_party !== data.governments[i - 1].lead_party);
   const boundaries = new Map([[first.year, null], [last.year, null]]);
   for (const term of handovers) {
     const year = Number(term.start_date.slice(0, 4)) - (term.start_date.slice(5) < "06-30" ? 1 : 0);
     if (year > first.year && year < last.year && actualByYear.has(year)) boundaries.set(year, term);
   }
-  const filled = [...boundaries].sort(([a], [b]) => a - b);
+  const eligibleYears = new Set(matching.map((row) => row.year));
+  const filled = [...boundaries].filter(([year]) => eligibleYears.has(year)).sort(([a], [b]) => a - b);
+  const housing = filled.every(([year]) => Number.isFinite(actualByYear.get(year).values.housing));
   const split = filled.every(([year]) => Number.isFinite(actualByYear.get(year).values.welfare_other));
   const functions = data.functions.flatMap((key) => key === "welfare" && split
     ? ["welfare_other", "nz_superannuation"] : [key]);
   if (first.year <= 1996) functions.push("fx_losses");
+  if (housing) functions.splice(functions.indexOf("other_functions"), 0, "housing");
 
   const bars = [];
   const add = (label, from, to, party, start, end, total = false) => {
     bars.push({ label, from, to, party, start, end, total });
   };
-  add(`June ${first.year} total`, first.year, first.year, "", 0, value(first, "expenses"), true);
+  if (!grouped) add(`June ${first.year} total`, first.year, first.year, "", 0, value(first, "expenses"), true);
   for (let i = 1; i < filled.length; i++) {
     const [from, transition] = filled[i - 1];
     const [to] = filled[i];
@@ -255,23 +310,31 @@ function bridge() {
     let running = value(a, "expenses");
     for (const key of functions) {
       const change = value(b, key) - value(a, key);
-      add(defs[key], from, to, party, running, running + change);
+      const measured = changeBetween(a, b, key);
+      if (grouped) add(defs[key], from, to, party, 0, measured);
+      else add(defs[key], from, to, party, running, running + change);
       running += change;
     }
     const total = value(b, "expenses");
     if (Math.abs(running - total) > 0.000001) throw new Error(`Bridge failed to reconcile in ${to}`);
-    add(`June ${to} ${i === filled.length - 1 ? "total" : "subtotal"}`, from, to, "", 0, total, true);
+    if (grouped) add("Total core Crown expenses", from, to, party, 0, changeBetween(a, b, "expenses"), true);
+    else add(`June ${to} ${i === filled.length - 1 ? "total" : "subtotal"}`, from, to, "", 0, total, true);
   }
-  const mode = settings.bridgeUnit === "gdp" ? "Percentage-point changes in share of GDP." : "Changes in nominal NZ dollars.";
-  const drivers = functions.map((key) => [key, value(last, key) - value(first, key)])
+  const mode = annualised ? "Compound annual growth in real expenditure. Rates cannot be added, so this measure uses grouped bars."
+    : measure === "gdp" ? "Percentage-point changes in share of GDP." : flowBasis(measure);
+  const drivers = functions.map((key) => [key, changeBetween(first, last, key)])
     .filter(([, change]) => change > 0.005).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const leading = drivers.map(([key, change]) => `${defs[key]} (+${number(change, 2)} ${unit})`);
   const takeaway = leading.length
     ? `From June ${first.year} to June ${last.year}, the largest increases were in ${new Intl.ListFormat("en-NZ").format(leading)}. `
     : "";
-  $("bridge-note").textContent = `${takeaway}${mode} ${split ? "NZ Superannuation is shown separately." : "Pensions are included in welfare where separate verified figures are unavailable."}`;
+  $("bridge-note").textContent = `${takeaway}${mode} ${split ? "NZ Superannuation is shown separately." : "Pensions are included in welfare where separate verified figures are unavailable."} ${housing ? "Housing is shown separately." : "Housing remains within other functions when verified detail is missing at an interval endpoint."}`;
   exportsByFigure.set(id, [headers, ...bars.map((b) =>
-    [b.label, b.from, b.to, b.party, b.start, b.end, b.end - b.start, unit])]);
+    [b.label, b.from, b.to, b.party, b.start, b.end, b.end == null ? null : b.end - b.start, unit])]);
+  if (grouped) {
+    groupedBridge(chart, bars, unit);
+    return;
+  }
   const element = $("bridge-chart");
   element.style.height = `${Math.max(380, 28 * bars.length + 65)}px`;
   chart.resize();
@@ -306,20 +369,71 @@ function bridge() {
   }, true);
 }
 
+function groupedBridge(chart, bars, unit) {
+  const labels = [...new Set(bars.map((bar) => bar.label))];
+  const intervals = new Map();
+  for (const bar of bars) {
+    const key = `${bar.from}–${bar.to}`;
+    if (!intervals.has(key)) intervals.set(key, []);
+    intervals.get(key).push(bar);
+  }
+  $("bridge-chart").style.height = `${Math.max(410, labels.length * (16 + intervals.size * 8) + 100)}px`;
+  chart.resize();
+  chart.setOption({
+    animation: false, backgroundColor: "#ffffff", aria: { enabled: true },
+    grid: { left: compact() ? 125 : 195, right: 20, top: 28, bottom: 68 },
+    xAxis: { type: "value", name: unit, nameLocation: "start", nameGap: 6 },
+    yAxis: { type: "category", inverse: true, data: labels,
+      axisLabel: { width: compact() ? 115 : 180, overflow: "truncate", interval: 0 } },
+    legend: { type: "scroll", bottom: 6, left: 4, right: 4 },
+    tooltip: { trigger: "item", confine: true, formatter: (item) =>
+      `${item.name}<br>${item.seriesName}<br>${number(item.value, 2)} ${unit}` },
+    series: [...intervals].map(([name, rows], index) => ({
+      name: `${name} ${rows[0].party}`.trim(), type: "bar",
+      data: rows.map((bar) => bar.end),
+      itemStyle: { color: partyColour[rows[0].party] ?? palette[index % palette.length],
+        opacity: index % 2 ? .7 : 1 },
+    })),
+  }, true);
+}
+
 function renderSpending() {
   const view = $("spending-view").value;
-  $("spending-baseline-control").hidden = view !== "comparison";
+  $("spending-baseline-control").hidden = !["comparison", "real_index"].includes(view);
+  if (view === "real_index") {
+    const base = actualByYear.get(settings.baseline).values;
+    const keys = ["expenses", "non_interest", "health", "education", "welfare_other", "nz_superannuation",
+      "transport", "law_order", "defence", "administration", "economic_services", "other_functions"];
+    if (!Number.isFinite(base.welfare_other)) keys.splice(4, 2, "welfare");
+    const amount = (key, v) => key === "non_interest" ? v.expenses - v.finance_costs : v[key];
+    const baseValue = (key) => flowMeasure("capita", amount(key, base), base);
+    timeChart("growth", keys.filter((key) => baseValue(key) > 0).map((key) => [key, defs[key]]), (key, v, year) => {
+      const current = flowMeasure("capita", amount(key, v), v);
+      return year < settings.baseline || current == null ? null : 100 * (current / baseValue(key));
+    }, "index", { minYear: settings.baseline });
+    $("growth-note").textContent = `Real spending per person, indexed to 100 in June ${settings.baseline}. Click the legend to show or hide expenditure categories. ${flowBasis("capita")}`;
+    return;
+  }
   if (view === "comparison") {
     const baseline = actualByYear.get(settings.baseline).values;
-    const growthKeys = ["expenses", "net_core_debt", "cpi", "population", "stats_gdp"];
-    timeChart("growth", growthKeys.map((key) => [key, defs[key]]), (key, value, year) =>
-      year < settings.baseline || !Number.isFinite(value[key]) ? null : 100 * (value[key] / baseline[key] - 1), "%", { minYear: settings.baseline });
-    $("growth-note").textContent = `Baseline June ${settings.baseline}. Growth is shown from the baseline onward. The series use June actuals.`;
+    const growthKeys = ["expenses", "non_interest", "net_core_debt", "stats_gdp", "cpi", "population", "prices_population"];
+    const amount = (key, v) => {
+      if (key === "non_interest") return v.expenses - v.finance_costs;
+      if (key === "prices_population") return v.cpi * v.population;
+      return v[key];
+    };
+    timeChart("growth", growthKeys.map((key) => [key, defs[key]]), (key, value, year) => {
+      const start = amount(key, baseline);
+      const current = amount(key, value);
+      return year < settings.baseline || !Number.isFinite(current) || !Number.isFinite(start) || start === 0
+        ? null : 100 * (current / start);
+    }, "index", { minYear: settings.baseline });
+    $("growth-note").textContent = `Baseline June ${settings.baseline}. The baseline equals 100. The CPI and population benchmark multiplies the two growth factors. The series use June actuals.`;
     return;
   }
   const modes = {
     real: ["NZ$ per person", (v) => v.real_spending_per_person,
-      `In year-to-June ${data.spending_base_year} dollars using the average all-groups CPI over each fiscal year and the population at 30 June. CPI measures household prices. It does not measure the cost of delivering government services.`],
+      `In year-to-June ${data.spending_base_year} dollars using the average all-groups CPI over each fiscal year and the average of four quarter-end population estimates. CPI measures household prices. It does not measure the cost of delivering government services.`],
     nominal: ["NZ$bn", (v) => billions(v.expenses), "Published annual core Crown expenses in nominal dollars."],
     gdp: ["% of GDP", (v) => pct(v.expenses, v.gdp), "Annual core Crown expenses divided by Treasury’s matching nominal GDP."],
   };
@@ -328,26 +442,88 @@ function renderSpending() {
   $("growth-note").textContent = note;
 }
 
+function flowMeasure(mode, amount, values) {
+  if (!Number.isFinite(amount)) return null;
+  if (mode === "gdp") return pct(amount, values.gdp);
+  if (mode === "nominal") return billions(amount);
+  if (!Number.isFinite(values.fiscal_deflator)) return null;
+  const real = amount * values.fiscal_deflator;
+  if (mode === "real" || mode === "annualised") return billions(real);
+  return values.average_population > 0 ? real * 1e6 / values.average_population : null;
+}
+
+const flowUnits = { gdp: "% of GDP", nominal: "NZ$bn", real: "real NZ$bn", capita: "real NZ$ per person" };
+
+function flowBasis(mode) {
+  if (mode === "real" || mode === "capita") {
+    return `In year-to-June ${data.spending_base_year} dollars using fiscal-year average CPI${mode === "capita" ? " and population" : ""}.`;
+  }
+  return mode === "gdp" ? "Uses nominal GDP for the matching fiscal year." : "Annual amounts at published prices.";
+}
+
+function renderFiscal() {
+  const mode = $("size-unit").value;
+  const size = (amount, v) => flowMeasure(mode, amount, v);
+  timeChart("size", [
+    ["non_interest", "Expenses excluding finance costs"], ["finance_costs", "Finance costs"],
+    ["expenses", "Total core Crown expenses"],
+  ], (key, v, year) => {
+    if (key === "expenses") return year > latestFiscal.year ? size(v.expenses, v) : null;
+    return size(key === "non_interest" ? v.expenses - v.finance_costs : v.finance_costs, v);
+  }, flowUnits[mode], { stack: true, start: $("size-full").checked ? 1994 : settings.from,
+    forecast: mode === "gdp" || mode === "nominal", shocks: true });
+  $("size-basis").textContent = `${flowBasis(mode)} Dotted markers identify the global financial crisis (2008), Canterbury earthquakes (2011) and COVID-19 (2020) fiscal years.`;
+
+  const key = $("fiscal-series").value;
+  const measures = {
+    obegalx: ["OBEGAL excluding ACC", "Total Crown operating balance before gains and losses, excluding ACC."],
+    obegal: ["OBEGAL", "Total Crown operating balance before gains and losses, including ACC."],
+    primary: ["Core Crown primary balance", "Core Crown revenue less expenses, plus finance costs and less interest revenue. Verified inputs start in 2018."],
+    cyclic_obegalx: ["Cyclically adjusted OBEGALx", "Treasury’s model estimate removes the estimated impact of the economic cycle."],
+    structural_obegalx: ["Structural OBEGALx", "Treasury’s model estimate also removes identified one-offs. A comparable structural primary balance is unavailable."],
+    operating_balance: ["Total Crown operating balance", "Total Crown operating balance including gains and losses."],
+  };
+  const [label, note] = measures[key];
+  const adjusted = key === "cyclic_obegalx" || key === "structural_obegalx";
+  timeChart("fiscal", [[key, label]], (_, v) => adjusted ? v[key] : pct(v[key], v.gdp),
+    adjusted ? "% of nominal potential GDP" : "% of GDP", {
+      bars: true, forecast: true, observedStatus: adjusted ? "Treasury estimate" : "actual",
+    });
+  $("fiscal-basis").textContent = `${note} ${adjusted ? "PREFU 2026 figures use nominal potential GDP. Choose that vintage to see forecasts." : "Uses nominal GDP for the matching fiscal year."}`;
+
+  const taxMode = $("tax-unit").value;
+  timeChart("tax", [["tax_revenue", "Core Crown tax revenue"], ["revenue", "Total core Crown revenue"]],
+    (key, v) => flowMeasure(taxMode, v[key], v), flowUnits[taxMode], { forecast: ["gdp", "nominal"].includes(taxMode) });
+  $("tax-basis").textContent = flowBasis(taxMode);
+}
+
 function render() {
   settings = selected();
   renderSpending();
   bridge();
-  timeChart("size", [
-    ["expenses", "Total core Crown expenses"], ["non_interest", "Expenses excluding finance costs"], ["finance_costs", "Finance costs"],
-  ], (key, v) => pct(key === "non_interest" ? v.expenses - v.finance_costs : v[key], v.gdp), "% of GDP", { forecast: true });
+  renderFiscal();
   const latest = latestFiscal;
+  const debtBase = data.actual.findLast((row) => row.year <= latest.year && row.values.cpi > 0);
   const debt = settings.debtUnit;
-  const debtLabels = { gdp: "% of GDP", nominal: "NZ$bn", real: "NZ$bn", capita: "NZ$ per person" };
-  timeChart("debt", [["net_core_debt", defs.net_core_debt]], (_, v) => {
-    if (debt === "gdp") return pct(v.net_core_debt, v.gdp);
-    if (debt === "nominal") return billions(v.net_core_debt);
-    if (debt === "real") return v.cpi > 0 && Number.isFinite(v.net_core_debt) ? billions(v.net_core_debt) * latest.values.cpi / v.cpi : null;
-    return v.population > 0 && Number.isFinite(v.net_core_debt) ? v.net_core_debt * 1e6 / v.population : null;
+  const debtKey = $("debt-series").value;
+  const debtTitle = $("debt-series").selectedOptions[0].textContent;
+  const debtLabels = { gdp: "% of GDP", nominal: "NZ$bn", real: "NZ$bn", capita: "real NZ$ per person" };
+  timeChart("debt", [[debtKey, debtTitle]], (_, v) => {
+    const amount = v[debtKey];
+    if (debt === "gdp") return pct(amount, v.gdp);
+    if (debt === "nominal") return billions(amount);
+    if (!(v.cpi > 0 && Number.isFinite(amount))) return null;
+    const real = amount * debtBase.values.cpi / v.cpi;
+    return debt === "real" ? billions(real) : v.population > 0 ? real * 1e6 / v.population : null;
   }, debtLabels[debt], { forecast: debt === "gdp" || debt === "nominal", digits: debt === "capita" ? 0 : 1 });
-  $("debt-note").textContent = debt === "real" ? `In June ${latest.year} dollars using the all-groups CPI.`
-    : debt === "capita" ? "Uses the estimated resident population at 30 June." : "";
-  timeChart("fiscal", ["revenue", "expenses", "operating_balance", "primary"].map((key) => [key, defs[key]]),
-    (key, v) => pct(v[key], v.gdp), "% of GDP", { forecast: true });
+  const debtDate = debtBase.year;
+  const definitions = {
+    net_core_debt: "Excludes the NZ Superannuation Fund and core Crown advances.",
+    gross_debt: "Gross debt is distinct from total Crown borrowings and the former gross sovereign-issued debt series.",
+    net_debt: "Treasury’s consolidated net debt indicator includes the NZ Superannuation Fund and core Crown advances.",
+    former_net_core_debt: "The historical definition is shown separately through its last published year.",
+  };
+  $("debt-note").textContent = `${definitions[debtKey]} ${["real", "capita"].includes(debt) ? `In June ${debtDate} dollars using June CPI${debt === "capita" ? " and June-end population" : ""}.` : ""}`;
 
   const compositionFrom = Math.max(settings.from, 1994);
   const split = compositionFrom >= 2018;
@@ -496,9 +672,10 @@ async function init() {
   for (const name of names) charts.set(name, echarts.init($(`${name}-chart`)));
   footer("growth", ["treasury", "stats"]);
   footer("bridge", ["treasury", "annual"]);
-  footer("size", ["treasury", "forecast"]);
+  footer("size", ["treasury", "stats", "forecast"]);
   footer("debt", ["treasury", "stats", "forecast"]);
-  footer("fiscal", ["treasury", "annual", "forecast"]);
+  footer("fiscal", ["treasury", "annual", "structural", "forecast"]);
+  footer("tax", ["treasury", "stats", "forecast"]);
   footer("composition", ["treasury", "annual"]);
   footer("population", ["population"]);
   footer("population-change", ["demographics"]);
@@ -506,7 +683,7 @@ async function init() {
   for (const id of ["population-change", "population-profile"]) {
     $(id).addEventListener("change", renderDemographics);
   }
-  for (const id of ["start-year", "end-year", "baseline", "spending-view", "forecast", "bridge-unit", "debt-unit", "composition-unit"]) {
+  for (const id of ["start-year", "end-year", "baseline", "spending-view", "forecast", "bridge-unit", "bridge-view", "size-unit", "size-full", "fiscal-series", "tax-unit", "debt-unit", "debt-series", "composition-unit"]) {
     $(id).addEventListener("change", () => {
       if (["start-year", "end-year", "forecast"].includes(id)) selectRange(id);
       render();
@@ -518,7 +695,13 @@ async function init() {
     $("end-year").selectedIndex = $("end-year").length - 1;
     $("baseline").value = defaultBaseline;
     $("spending-view").value = "real";
-    $("bridge-unit").value = "nominal";
+    $("bridge-unit").value = "gdp";
+    $("bridge-view").value = "waterfall";
+    $("size-unit").value = "gdp";
+    $("size-full").checked = true;
+    $("tax-unit").value = "gdp";
+    $("fiscal-series").value = "obegalx";
+    $("debt-series").value = "net_core_debt";
     $("debt-unit").value = "gdp";
     $("composition-unit").value = "share";
     selectRange();

@@ -14,7 +14,7 @@ const timer = setInterval(() => {
     select.dispatchEvent(new Event("change"));
   }
   try {
-    assert(charts.size === 9, "Expected nine charts");
+    assert(charts.size === 10, "Expected ten charts");
     assert(window.innerWidth + 1 >= document.documentElement.scrollWidth, "Page overflows its viewport");
     const chapters = [...document.querySelectorAll("#dashboard > .chapter")].map((chapter) => chapter.id);
     assert(chapters.join(",") === "demographics,spending", "Population should open the dashboard before spending");
@@ -31,17 +31,35 @@ const timer = setInterval(() => {
     assert(exportsByFigure.get("growth").at(-1)[4] === "% of GDP", "GDP share did not render");
     choose("spending-view", "comparison");
     const growthBase = exportsByFigure.get("growth").slice(1).filter(([year]) => year === 2018);
-    assert(growthBase.length === 5 && growthBase.every((row) => row[3] === 0), "Baseline does not rebase all five series");
+    assert(growthBase.length === 7 && growthBase.every((row) => row[3] === 100), "Baseline does not rebase all seven series");
     assert(charts.get("growth").getOption().series[0].markArea.data
       .some(([left]) => left.xAxis === Date.parse("2023-11-27")), "Government shading lost the exact transition date");
 
     choose("baseline", "2020");
     assert(exportsByFigure.get("growth").slice(1).every(([year]) => year >= 2020), "Growth predates the new baseline");
+    const size = exportsByFigure.get("size").slice(1);
+    assert(size[0][0] === 1994 && charts.get("size").getOption().series[0].stack === "functions",
+      "Size chart must show complete stacked history by default");
+    const latestSize = size.filter(([year]) => year === latestFiscal.year).reduce((total, row) => total + row[3], 0);
+    assert(Math.abs(latestSize - 100 * latestFiscal.values.expenses / latestFiscal.values.gdp) < 1e-9,
+      "Size chart components do not reconcile");
+    choose("size-unit", "capita");
+    assert(exportsByFigure.get("size").at(-1)[4] === "real NZ$ per person", "Size per capita did not render");
+    choose("fiscal-series", "structural_obegalx");
+    assert(exportsByFigure.get("fiscal").at(-1)[1] === "Treasury estimate" &&
+      exportsByFigure.get("fiscal").at(-1)[4] === "% of nominal potential GDP", "Structural fiscal estimate was relabelled");
+    choose("spending-view", "real_index");
+    assert(exportsByFigure.get("growth").slice(1).filter(([year]) => year === 2020).every((row) => row[3] === 100),
+      "Functional spending index did not start at 100");
     choose("bridge-unit", "gdp");
     const bridge = exportsByFigure.get("bridge").slice(1);
     assert(bridge.some(([label]) => label.includes("subtotal")), "Bridge lacks a government subtotal");
     assert(bridge.every((row) => row.at(-1) === "pp of GDP"), "Bridge units did not change");
     assert(bridge.some((row) => row[0] === "June 2023 subtotal"), "Bridge did not anchor the 2023 handover");
+    choose("bridge-unit", "annualised");
+    assert(document.getElementById("bridge-view").disabled && exportsByFigure.get("bridge").at(-1)[7] === "% per year",
+      "Annualised growth must use grouped bars");
+    choose("bridge-unit", "gdp");
     choose("start-year", "1994");
     assert(exportsByFigure.get("bridge").some(([label]) => label === "Net FX losses / gains"), "Bridge omits old-GAAP FX line");
     choose("debt-unit", "capita");

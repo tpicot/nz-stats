@@ -10,7 +10,7 @@ from pathlib import Path
 from build import DATA, DEMOGRAPHIC_ROWS, FUNCTIONS
 
 ROOT = DATA.parent
-FISCAL = ("expenses", "revenue", "finance_costs", "net_core_debt", "gross_debt",
+FISCAL = ("expenses", "revenue", "finance_costs", "net_core_debt", "gross_debt", "former_net_core_debt", "net_debt",
           "operating_balance", "obegal", "obegalx", "tax_revenue", "gdp", *FUNCTIONS,
           "fx_losses")
 FORECAST_PREFIXES = ("befu_", "prefu_", "hyefu_")
@@ -25,24 +25,27 @@ def snapshot():
     observations = rows("observations.csv")
     releases = {row["release_id"]: row for row in rows("releases.csv")}
     catalog = {row["series_id"]: row for row in rows("series.csv")}
-    definitions = ("nz_superannuation", "interest_revenue")
+    definitions = ("nz_superannuation", "interest_revenue", "housing")
     order = {key: index for index, key in enumerate(releases)}
     vintage_order = lambda key: (releases[key]["publication_date"], releases[key]["retrieval_date"], order[key])
     historical = max((key for key in releases if key.startswith("hfi_")), key=vintage_order)
     forecasts = sorted((key for key in releases if key.startswith(FORECAST_PREFIXES)), key=vintage_order)
     values = {}
-    cpi = {}
+    quarterly = {"cpi": {}, "population": {}}
     for row in observations:
         end = row["period_end"]
-        if row["series_id"] == "cpi" and row["status"] == "actual":
-            previous = cpi.get(end)
+        if row["series_id"] in quarterly and row["status"] == "actual":
+            selected = quarterly[row["series_id"]]
+            previous = selected.get(end)
             if not previous or vintage_order(row["release_id"]) > vintage_order(previous["release_id"]):
-                cpi[end] = row
+                selected[end] = row
         if not end.endswith("-06-30"):
             continue
         key, series, status = row["release_id"], row["series_id"], row["status"]
         if key == historical and series in FISCAL:
             vintage = "actual"
+        elif key == "treasury_prefu2026_adjusted":
+            vintage = "prefu_2026" if status == "forecast" else "actual"
         elif key in forecasts and series in FISCAL and status == "forecast":
             vintage = key
         elif series in definitions and key.startswith("annual_") and status == "actual":
@@ -75,27 +78,32 @@ def snapshot():
                 raise ValueError(f"NZ Superannuation exceeds welfare in {annual['year']}")
             value["welfare_other"] = value["welfare"] - pension
 
-    spending_inputs = {}
+    cpi = quarterly["cpi"]
+    population = quarterly["population"]
+    fiscal_cpi = {}
     for year, annual in groups["actual"].items():
         values_for_year = annual["values"]
-        if "expenses" not in values_for_year or values_for_year.get("population", 0) <= 0:
+        if "expenses" not in values_for_year:
             continue
         quarter_ends = (f"{year - 1}-09-30", f"{year - 1}-12-31", f"{year}-03-31", f"{year}-06-30")
-        if any(end not in cpi for end in quarter_ends):
-            continue
-        average = sum(Decimal(cpi[end]["value"]) for end in quarter_ends) / 4
-        if average <= 0:
-            continue
-        spending_inputs[year] = average
-        annual["spending_cpi_sources"] = [[cpi[end]["release_id"], cpi[end]["source_locator"]]
-                                         for end in quarter_ends]
+        if all(end in cpi for end in quarter_ends):
+            fiscal_cpi[year] = sum(Decimal(cpi[end]["value"]) for end in quarter_ends) / 4
+            annual["spending_cpi_sources"] = [[cpi[end]["release_id"], cpi[end]["source_locator"]]
+                                             for end in quarter_ends]
+        if all(end in population for end in quarter_ends):
+            values_for_year["average_population"] = sum(Decimal(population[end]["value"]) for end in quarter_ends) / 4
+            annual["spending_population_sources"] = [[population[end]["release_id"], population[end]["source_locator"]]
+                                                    for end in quarter_ends]
 
-    spending_base_year = max(spending_inputs, default=None)
+    spending_base_year = max(fiscal_cpi, default=None)
     if spending_base_year is not None:
-        base_cpi = spending_inputs[spending_base_year]
-        for year, average in spending_inputs.items():
+        base_cpi = fiscal_cpi[spending_base_year]
+        for year, average in fiscal_cpi.items():
             value = groups["actual"][year]["values"]
-            value["real_spending_per_person"] = value["expenses"] * 1_000_000 * base_cpi / average / value["population"]
+            value["fiscal_cpi"] = average
+            value["fiscal_deflator"] = base_cpi / average
+            if value.get("average_population", 0) > 0:
+                value["real_spending_per_person"] = value["expenses"] * value["fiscal_deflator"] * 1_000_000 / value["average_population"]
 
     demographic_series = {"population", *(row[0] for row in DEMOGRAPHIC_ROWS.values())}
     demographics = {}
@@ -121,6 +129,7 @@ def snapshot():
     used = {ref[0] for group in groups.values() for row in group.values() for ref in row["sources"].values()}
     used.update(ref[0] for row in demographic_data for ref in row["sources"].values())
     used.update(ref[0] for row in groups["actual"].values() for ref in row.get("spending_cpi_sources", []))
+    used.update(ref[0] for row in groups["actual"].values() for ref in row.get("spending_population_sources", []))
     return {
         "spending_base_year": spending_base_year,
         "demographics": demographic_data,

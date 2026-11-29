@@ -41,8 +41,11 @@ class DashboardTest(unittest.TestCase):
 
         cpi = {row["period_end"]: Decimal(row["value"]) for row in rows("observations.csv")
                if row["series_id"] == "cpi"}
-        def index(year):
-            return sum(cpi[period] for period in (
+        population = {row["period_end"]: Decimal(row["value"]) for row in rows("observations.csv")
+                      if row["series_id"] == "population"}
+
+        def index(series, year):
+            return sum(series[period] for period in (
                 f"{year-1}-09-30", f"{year-1}-12-31", f"{year}-03-31", f"{year}-06-30",
             )) / 4
 
@@ -50,10 +53,19 @@ class DashboardTest(unittest.TestCase):
         for year in (2018, base):
             row = self.actual[year]
             value = row["values"]
-            expected = value["expenses"] * 1_000_000 * index(base) / index(year) / value["population"]
+            expected = value["expenses"] * (index(cpi, base) / index(cpi, year)) * 1_000_000 / index(population, year)
             self.assertEqual(value["real_spending_per_person"], expected)
             self.assertEqual(len(row["spending_cpi_sources"]), 4)
+            self.assertEqual(len(row["spending_population_sources"]), 4)
         self.assertNotIn("real_spending_per_person", self.actual[1992]["values"])
+
+    def test_treasury_adjusted_balance_preserves_scope_and_vintage(self):
+        row = self.actual[2026]
+        self.assertEqual(row["values"]["structural_obegalx"], Decimal("-0.9003447270809181"))
+        self.assertEqual(row["sources"]["structural_obegalx"], ["treasury_prefu2026_adjusted", "Data 8!E16"])
+        forecast = next(row for row in self.data["forecasts"]["prefu_2026"] if row["year"] == 2027)
+        self.assertEqual(forecast["values"]["cyclic_obegalx"], Decimal("-0.6740457357654646"))
+        self.assertNotIn("structural_primary", row["values"])
 
     def test_demographics_retain_original_periods_and_sources(self):
         from build_site import rows

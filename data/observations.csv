@@ -685,6 +685,21 @@ cpi,,2025-12-31,1327,actual,stats_cpi_sep_2026,CPIQ.SE9A/2025.12,,FINAL
 cpi,,2026-03-31,1339,actual,stats_cpi_sep_2026,CPIQ.SE9A/2026.03,,FINAL
 cpi,,2026-06-30,1359,actual,stats_cpi_sep_2026,CPIQ.SE9A/2026.06,,FINAL
 cpi,,2026-09-30,1368,actual,stats_cpi_sep_2026,CPIQ.SE9A/2026.09,,FINAL
+cyclic_obegalx,2016-07-01,2017-06-30,1.6058055228045691,actual,treasury_prefu2026_adjusted,Data 8!D7,% of nominal potential GDP,Treasury model estimate
+cyclic_obegalx,2017-07-01,2018-06-30,1.7163385708237209,actual,treasury_prefu2026_adjusted,Data 8!D8,% of nominal potential GDP,Treasury model estimate
+cyclic_obegalx,2018-07-01,2019-06-30,2.2103493671462657,actual,treasury_prefu2026_adjusted,Data 8!D9,% of nominal potential GDP,Treasury model estimate
+cyclic_obegalx,2019-07-01,2020-06-30,-6.954240845990323,actual,treasury_prefu2026_adjusted,Data 8!D10,% of nominal potential GDP,Treasury model estimate
+cyclic_obegalx,2020-07-01,2021-06-30,-1.63054020143956,actual,treasury_prefu2026_adjusted,Data 8!D11,% of nominal potential GDP,Treasury model estimate
+cyclic_obegalx,2021-07-01,2022-06-30,-3.7637312609171016,actual,treasury_prefu2026_adjusted,Data 8!D12,% of nominal potential GDP,Treasury model estimate
+cyclic_obegalx,2022-07-01,2023-06-30,-2.804884314831314,actual,treasury_prefu2026_adjusted,Data 8!D13,% of nominal potential GDP,Treasury model estimate
+cyclic_obegalx,2023-07-01,2024-06-30,-2.487769869157739,actual,treasury_prefu2026_adjusted,Data 8!D14,% of nominal potential GDP,Treasury model estimate
+cyclic_obegalx,2024-07-01,2025-06-30,-1.2916540914042605,actual,treasury_prefu2026_adjusted,Data 8!D15,% of nominal potential GDP,Treasury model estimate
+cyclic_obegalx,2025-07-01,2026-06-30,-0.9524950046483575,actual,treasury_prefu2026_adjusted,Data 8!D16,% of nominal potential GDP,Treasury model estimate
+cyclic_obegalx,2026-07-01,2027-06-30,-0.6740457357654646,forecast,treasury_prefu2026_adjusted,Data 8!D17,% of nominal potential GDP,Forecast
+cyclic_obegalx,2027-07-01,2028-06-30,0.13691406536752818,forecast,treasury_prefu2026_adjusted,Data 8!D18,% of nominal potential GDP,Forecast
+cyclic_obegalx,2028-07-01,2029-06-30,0.8320248865951183,forecast,treasury_prefu2026_adjusted,Data 8!D19,% of nominal potential GDP,Forecast
+cyclic_obegalx,2029-07-01,2030-06-30,1.413362848816638,forecast,treasury_prefu2026_adjusted,Data 8!D20,% of nominal potential GDP,Forecast
+cyclic_obegalx,2030-07-01,2031-06-30,1.9898404710816466,forecast,treasury_prefu2026_adjusted,Data 8!D21,% of nominal potential GDP,Forecast
 defence,1993-07-01,1994-06-30,1049,actual,hfi_2025,Spending!L27,old-GAAP,
 defence,1993-07-01,1994-06-30,1049,actual,hfi_2026,Spending!L27,old-GAAP,
 defence,1994-07-01,1995-06-30,1013,actual,hfi_2025,Spending!L28,old-GAAP,
@@ -2763,6 +2778,21 @@ sovereign_debt,,2021-06-30,131256,actual,hfi_2025,"Debt, Net Worth!D54","PBE Sta
 sovereign_debt,,2021-06-30,131256,actual,hfi_2026,"Debt, Net Worth!D54","PBE Standards, June Years",
 sovereign_debt,,2022-06-30,164038,actual,hfi_2025,"Debt, Net Worth!D55","PBE Standards, June Years",
 sovereign_debt,,2022-06-30,164038,actual,hfi_2026,"Debt, Net Worth!D55","PBE Standards, June Years",
+structural_obegalx,2016-07-01,2017-06-30,1.6058055228045691,actual,treasury_prefu2026_adjusted,Data 8!E7,% of nominal potential GDP,Treasury model estimate
+structural_obegalx,2017-07-01,2018-06-30,1.7163385708237209,actual,treasury_prefu2026_adjusted,Data 8!E8,% of nominal potential GDP,Treasury model estimate
+structural_obegalx,2018-07-01,2019-06-30,2.2103493671462657,actual,treasury_prefu2026_adjusted,Data 8!E9,% of nominal potential GDP,Treasury model estimate
+structural_obegalx,2019-07-01,2020-06-30,-2.8270039525566797,actual,treasury_prefu2026_adjusted,Data 8!E10,% of nominal potential GDP,Treasury model estimate
+structural_obegalx,2020-07-01,2021-06-30,0.08399519918756747,actual,treasury_prefu2026_adjusted,Data 8!E11,% of nominal potential GDP,Treasury model estimate
+structural_obegalx,2021-07-01,2022-06-30,0.7118360314816088,actual,treasury_prefu2026_adjusted,Data 8!E12,% of nominal potential GDP,Treasury model estimate
+structural_obegalx,2022-07-01,2023-06-30,-1.84104354790978,actual,treasury_prefu2026_adjusted,Data 8!E13,% of nominal potential GDP,Treasury model estimate
+structural_obegalx,2023-07-01,2024-06-30,-2.1916443308353206,actual,treasury_prefu2026_adjusted,Data 8!E14,% of nominal potential GDP,Treasury model estimate
+structural_obegalx,2024-07-01,2025-06-30,-1.2040784388126964,actual,treasury_prefu2026_adjusted,Data 8!E15,% of nominal potential GDP,Treasury model estimate
+structural_obegalx,2025-07-01,2026-06-30,-0.9003447270809181,actual,treasury_prefu2026_adjusted,Data 8!E16,% of nominal potential GDP,Treasury model estimate
+structural_obegalx,2026-07-01,2027-06-30,-0.6670089486795278,forecast,treasury_prefu2026_adjusted,Data 8!E17,% of nominal potential GDP,Forecast
+structural_obegalx,2027-07-01,2028-06-30,0.12690085277965207,forecast,treasury_prefu2026_adjusted,Data 8!E18,% of nominal potential GDP,Forecast
+structural_obegalx,2028-07-01,2029-06-30,0.8340991809850071,forecast,treasury_prefu2026_adjusted,Data 8!E19,% of nominal potential GDP,Forecast
+structural_obegalx,2029-07-01,2030-06-30,1.4400092951335275,forecast,treasury_prefu2026_adjusted,Data 8!E20,% of nominal potential GDP,Forecast
+structural_obegalx,2030-07-01,2031-06-30,2.011065325803256,forecast,treasury_prefu2026_adjusted,Data 8!E21,% of nominal potential GDP,Forecast
 tax_revenue,1993-07-01,1994-06-30,26542,actual,hfi_2025,"Revenue, Surplus measures!J27",old-GAAP,
 tax_revenue,1993-07-01,1994-06-30,26542,actual,hfi_2026,"Revenue, Surplus measures!J27",old-GAAP,
 tax_revenue,1994-07-01,1995-06-30,29026,actual,hfi_2025,"Revenue, Surplus measures!J28",old-GAAP,

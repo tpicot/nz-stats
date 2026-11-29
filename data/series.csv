@@ -45,3 +45,5 @@ registered_deaths,Registered deaths of New Zealand residents,people,annual,New Z
 natural_increase,Published natural increase from registered births and deaths,people,annual,New Zealand,flow
 net_migration,Net international migration,people,annual,New Zealand,flow
 fertility_rate,Total fertility rate,births per woman,annual,New Zealand,rate
+cyclic_obegalx,Cyclically adjusted OBEGALx,% of nominal potential GDP,annual,total Crown excluding ACC,rate
+structural_obegalx,Structural OBEGALx,% of nominal potential GDP,annual,total Crown excluding ACC,rate

@@ -52,7 +52,7 @@ jobs:
           for viewport in 1280,900 390,844; do
             google-chrome --headless --disable-dev-shm-usage --no-sandbox --virtual-time-budget=8000 \
               --window-size="$viewport" --dump-dom http://127.0.0.1:8088/smoke.html > smoke.html
-            test "$(grep -o '<canvas' smoke.html | wc -l)" -ge 9
+            test "$(grep -o '<canvas' smoke.html | wc -l)" -ge 10
             grep -q 'id="status" role="status" hidden' smoke.html
             grep -q 'data-smoke="passed"' smoke.html || { grep -o 'data-smoke-error="[^"]*"' smoke.html; exit 1; }
           done
@@ -60,7 +60,7 @@ jobs:
         run: |
           google-chrome --headless --disable-dev-shm-usage --no-sandbox --virtual-time-budget=8000 \
             --dump-dom "file://$PWD/offline/the-crown-ledger.html" > offline-smoke.html
-          test "$(grep -o '<canvas' offline-smoke.html | wc -l)" -ge 9
+          test "$(grep -o '<canvas' offline-smoke.html | wc -l)" -ge 10
           grep -q 'id="status" role="status" hidden' offline-smoke.html
       - name: Save validated data update
         if: github.event_name == 'schedule'

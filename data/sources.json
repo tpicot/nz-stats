@@ -196,5 +196,16 @@
     "sha256": "25eff03cec6e89e7663e3a04358ed2231b8876f4e170f1b750cc8de072eec08c",
     "upstream_sha256": "25eff03cec6e89e7663e3a04358ed2231b8876f4e170f1b750cc8de072eec08c",
     "reader": "demographics"
+  },
+  {
+    "release_id": "treasury_prefu2026_adjusted",
+    "publisher": "NZ Treasury",
+    "publication_date": "2026-09-29",
+    "retrieval_date": "2026-11-29",
+    "url": "https://budget.govt.nz/budget/excel/prefu2026/prefu26-suppinfo-charts-data.xlsx",
+    "file": "prefu26-suppinfo.xlsx",
+    "sha256": "8a1a88accb0ad2be18cc60e8cc869f584a5081ba062db58afec28032b61226a6",
+    "upstream_sha256": "8a1a88accb0ad2be18cc60e8cc869f584a5081ba062db58afec28032b61226a6",
+    "reader": "adjusted_balances"
   }
 ]

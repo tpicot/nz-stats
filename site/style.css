@@ -148,3 +148,6 @@ summary { cursor: pointer; font-weight: 650; }
   flex-wrap: wrap;
   gap: .6rem;
 }
+
+.checkbox { display: flex; align-items: center; gap: .4rem; margin-top: .45rem; }
+.checkbox input { accent-color: var(--accent); }

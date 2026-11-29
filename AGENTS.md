@@ -1,6 +1,6 @@
 # Working on The Crown Ledger
 
-- Start with `METHODOLOGY.md` and `SOURCES.md`. Use official source observations only.
+- Start with the requirements in `ANALYTICS.md`, the gap analysis in `ROADMAP.md`, and `METHODOLOGY.md` and `SOURCES.md`. Use official source observations only.
 - Preserve every accepted vintage. Add a release ID and a separate immutable raw snapshot for revised bytes, even if the publisher reused the URL. Pin SHA-256 and record retrieval and publication dates. Leave an unknown publication date blank.
 - Keep the original period, status, units and value. Register series definitions and explicit comparability breaks. Verify workbook titles and column meanings before expanding a parser. Retain exact source locators.
 - Rebuild with `python scripts/build.py` and run `python -m unittest discover -s tests -v`. Review observation diffs, check row counts and verify comparative periods against the source. Update release-specific tests when adding a vintage.

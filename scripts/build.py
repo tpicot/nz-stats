@@ -231,6 +231,28 @@ def demographics(path, release):
                          f"Table 1!{cell.coordinate}", months=months, basis=basis)
 
 
+def adjusted_balances(path, release):
+    sheet = load_workbook(path, data_only=True)["Data 8"]
+    headings = ("Cyclically adjusted OBEGALx", "Structural OBEGALx")
+    if tuple(sheet.cell(5, col).value for col in (4, 5)) != headings or sheet["C6"].value != "% of nominal potential GDP":
+        raise ValueError("Unexpected Treasury underlying fiscal position workbook format")
+    forecast_start = None
+    for row in sheet.iter_rows(min_row=7, min_col=2, max_col=8):
+        year_label = str(row[0].value)
+        if not re.fullmatch(r"\d{4}", year_label):
+            break
+        year = int(year_label)
+        if row[6].value == "forecast":
+            forecast_start = year
+        for sid, cell in zip(("cyclic_obegalx", "structural_obegalx"), row[2:4]):
+            yield record(sid, date(year, 6, 30), cell.value, release, f"Data 8!{cell.coordinate}",
+                         months=12, status="forecast" if forecast_start else "actual",
+                         source_status="Treasury model estimate" if not forecast_start else "Forecast",
+                         basis="% of nominal potential GDP")
+    if forecast_start != 2027:
+        raise ValueError("Unexpected PREFU 2026 underlying fiscal position forecast boundary")
+
+
 def annual(path, release):
     work = load_workbook(path, data_only=True)
     sheet = work["Table 1. Key financial results"]
@@ -270,7 +292,7 @@ def build():
     observations = list(transcribed())
     readers = {
         "historical": historical, "forecast": forecast, "population": population, "annual": annual,
-        "demographics": demographics,
+        "demographics": demographics, "adjusted_balances": adjusted_balances,
         "cpi": lambda path, release: stats_csv(path, release, {"CPIQ.SE9A": "cpi"}),
         "gdp": lambda path, release: stats_csv(
             path, release, {"SNEA.SG00NAC00B15": "gdp", "SNEA.SG00NAC00B15J": "gdp"}, months=12),
