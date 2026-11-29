@@ -401,6 +401,29 @@ function renderDemographics() {
     : "Half the estimated resident population at 31 December is younger than the median age.";
 }
 
+function renderTakeaways(baselineYear) {
+  const baseline = actualByYear.get(baselineYear);
+  const latestPopulation = data.actual.findLast((row) =>
+    row.year <= latestFiscal.year && Number.isFinite(row.values.population));
+  if (latestPopulation && baseline.values.population > 0) {
+    const from = baseline.values.population;
+    const to = latestPopulation.values.population;
+    const change = 100 * (to / from - 1);
+    const direction = change > 0 ? "grew" : change < 0 ? "fell" : "held steady";
+    $("population-takeaway").textContent = `New Zealand’s population ${direction}${change ? ` by ${number(Math.abs(change))}%` : ""}, from ${number(from / 1e6, 2)} million in June ${baselineYear} to ${number(to / 1e6, 2)} million in June ${latestPopulation.year}.`;
+  }
+
+  const from = baseline.values;
+  const to = latestFiscal.values;
+  const change = 100 * (to.expenses / from.expenses - 1);
+  const direction = change > 0 ? "rose" : change < 0 ? "fell" : "held steady";
+  const fromShare = pct(from.expenses, from.gdp);
+  const toShare = pct(to.expenses, to.gdp);
+  const share = Number.isFinite(fromShare) && Number.isFinite(toShare)
+    ? ` Spending went from ${number(fromShare)}% to ${number(toShare)}% of GDP.` : "";
+  $("spending-takeaway").textContent = `Core Crown spending ${direction}${change ? ` by ${number(Math.abs(change))}%` : ""} in nominal dollars, from NZ$${number(billions(from.expenses))} billion in the year to June ${baselineYear} to NZ$${number(billions(to.expenses))} billion in ${latestFiscal.year}.${share}`;
+}
+
 async function init() {
   const embedded = $("dashboard-data");
   if (embedded) {
@@ -437,6 +460,7 @@ async function init() {
     .every((key) => Number.isFinite(row.values[key]) && row.values[key] !== 0)).map((row) => row.year);
   const defaultBaseline = baselines.includes(2018) ? 2018 : baselines[0];
   selectYears($("baseline"), baselines, defaultBaseline);
+  renderTakeaways(defaultBaseline);
   selectRange();
   $("dashboard").hidden = false;
   for (const name of names) charts.set(name, echarts.init($(`${name}-chart`)));

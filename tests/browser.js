@@ -16,6 +16,13 @@ const timer = setInterval(() => {
   try {
     assert(charts.size === 9, "Expected nine charts");
     assert(window.innerWidth + 1 >= document.documentElement.scrollWidth, "Page overflows its viewport");
+    const chapters = [...document.querySelectorAll("#dashboard > .chapter")].map((chapter) => chapter.id);
+    assert(chapters.join(",") === "demographics,spending", "Population should open the dashboard before spending");
+    assert(document.getElementById("population-takeaway").textContent.includes("June 2018"),
+      "Population takeaway should identify its baseline");
+    const spendingTakeaway = document.getElementById("spending-takeaway").textContent;
+    assert(spendingTakeaway.includes("nominal dollars") && spendingTakeaway.includes("of GDP"),
+      "Spending takeaway should distinguish nominal amounts from GDP shares");
     const growthBase = exportsByFigure.get("growth").slice(1).filter(([year]) => year === 2018);
     assert(growthBase.length === 5 && growthBase.every((row) => row[3] === 0), "Baseline does not rebase all five series");
     assert(charts.get("growth").getOption().series[0].markArea.data

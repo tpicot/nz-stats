@@ -14,10 +14,10 @@
     <div class="wrap masthead-inner">
       <a class="wordmark" href="#top">The Crown Ledger</a>
       <nav aria-label="Primary">
+        <a href="#demographics">Population</a>
         <a href="#spending">Spending</a>
         <a href="#debt">Debt</a>
         <a href="#fiscal">Fiscal balance</a>
-        <a href="#demographics">Population</a>
         <a href="#data">Data</a>
       </nav>
     </div>
@@ -25,53 +25,101 @@
   <main id="top" class="wrap">
     <section class="intro" aria-labelledby="title">
       <h1 id="title">New Zealand’s<br>public finances</h1>
-      <p>Explore how Crown spending, debt and revenue have changed across governments, using official Treasury and Stats NZ data.</p>
-    </section>
-
-    <section class="summary" aria-label="Latest annual actuals">
-      <p id="snapshot-date" class="eyebrow">Latest annual actuals</p>
-      <dl id="headline">
-        <div><dt>Core Crown expenses</dt><dd id="stat-expenses">—</dd><dd class="detail" id="share-expenses"></dd></div>
-        <div><dt>Net core Crown debt</dt><dd id="stat-debt">—</dd><dd class="detail" id="share-debt"></dd></div>
-        <div><dt>Core Crown tax revenue</dt><dd id="stat-tax">—</dd><dd class="detail" id="share-tax"></dd></div>
-      </dl>
+      <p>Follow New Zealand’s population, government spending, debt and fiscal balance using official Stats NZ and Treasury data.</p>
     </section>
 
     <p id="status" role="status">Loading dashboard data…</p>
     <noscript>Enable JavaScript to explore the interactive charts. The source CSVs are available under Data and methodology.</noscript>
 
     <div id="dashboard" hidden>
-      <section class="filters" aria-label="Dashboard filters">
-        <label>From fiscal year<select id="start-year"></select></label>
-        <label>To fiscal year<select id="end-year"></select></label>
-        <label>Forecast vintage<select id="forecast"><option value="">Actuals only</option></select></label>
-        <button type="button" id="reset">Reset</button>
-        <div class="party-key" aria-label="Government shading"><span class="labour"></span>Labour-led <span class="national"></span>National-led</div>
-      </section>
-
-      <section id="growth" class="figure">
-        <div class="figure-heading">
-          <div><h2>Growth in government</h2><p>Cumulative percentage change from the selected baseline, in nominal terms for monetary series.</p></div>
-          <label>Baseline<select id="baseline"></select></label>
+      <section id="demographics" class="chapter" aria-labelledby="demographics-heading">
+        <div class="chapter-heading">
+          <h2 id="demographics-heading">Population &amp; demographics</h2>
+          <p id="population-takeaway" class="takeaway"></p>
         </div>
-        <div id="growth-chart" class="chart"></div><p id="growth-note" class="note"></p>
-        <div class="figure-footer" data-figure="growth"></div>
-      </section>
-
-      <section id="spending" class="figure">
-        <div class="figure-heading">
-          <div><h2>Government expenditure bridge</h2><p>Changes in annual core Crown expenses by function, with subtotals around changes in the lead party.</p></div>
-          <label>Measure<select id="bridge-unit"><option value="nominal">NZ$ billion</option><option value="gdp">Percentage points of GDP</option></select></label>
+        <div class="demographic-panel">
+          <h3>Estimated resident population</h3>
+          <p id="population-latest" class="note"></p>
+          <div id="population-chart" class="chart"></div>
+          <div class="figure-footer" data-figure="population"></div>
         </div>
-        <div id="bridge-chart" class="chart bridge"></div><p id="bridge-note" class="note"></p>
-        <p class="note">Each handover is anchored to the June observation ending on or before the transition. Bars describe changes over each interval. Policy inherited from earlier governments, economic conditions and other factors can affect spending.</p>
-        <div class="figure-footer" data-figure="bridge"></div>
+        <div class="demographics-grid">
+          <div class="demographic-panel">
+            <div class="figure-heading">
+              <h3>Population change</h3>
+              <label>Measure<select id="population-change"><option value="natural">Births and deaths</option><option value="migration">Net migration</option></select></label>
+            </div>
+            <p id="population-change-note" class="note"></p>
+            <div id="population-change-chart" class="chart"></div>
+            <div class="figure-footer" data-figure="population-change"></div>
+          </div>
+          <div class="demographic-panel">
+            <div class="figure-heading">
+              <h3>Age and fertility</h3>
+              <label>Measure<select id="population-profile"><option value="median_age">Median age</option><option value="fertility_rate">Total fertility rate</option></select></label>
+            </div>
+            <p id="population-profile-note" class="note"></p>
+            <div id="population-profile-chart" class="chart"></div>
+            <div class="figure-footer" data-figure="population-profile"></div>
+          </div>
+        </div>
       </section>
 
-      <section id="size" class="figure">
-        <div class="figure-heading"><div><h2>Size of government</h2><p>Core Crown expenses as a share of GDP, with finance costs shown separately.</p></div></div>
-        <div id="size-chart" class="chart"></div><p class="note">Finance costs follow Treasury’s published expense classification. Forecast vintages show total expenses where a comparable finance-cost breakdown is unavailable.</p>
-        <div class="figure-footer" data-figure="size"></div>
+      <section id="spending" class="chapter" aria-labelledby="spending-heading">
+        <div class="chapter-heading">
+          <h2 id="spending-heading">Government spending</h2>
+          <p id="spending-takeaway" class="takeaway"></p>
+        </div>
+        <section class="summary" aria-label="Latest annual actuals">
+          <p id="snapshot-date" class="eyebrow">Latest annual actuals</p>
+          <dl id="headline">
+            <div><dt>Core Crown expenses</dt><dd id="stat-expenses">—</dd><dd class="detail" id="share-expenses"></dd></div>
+            <div><dt>Net core Crown debt</dt><dd id="stat-debt">—</dd><dd class="detail" id="share-debt"></dd></div>
+            <div><dt>Core Crown tax revenue</dt><dd id="stat-tax">—</dd><dd class="detail" id="share-tax"></dd></div>
+          </dl>
+        </section>
+
+        <section class="filters" aria-label="Fiscal chart filters">
+          <label>From fiscal year<select id="start-year"></select></label>
+          <label>To fiscal year<select id="end-year"></select></label>
+          <label>Forecast vintage<select id="forecast"><option value="">Actuals only</option></select></label>
+          <button type="button" id="reset">Reset</button>
+          <div class="party-key" aria-label="Government shading"><span class="labour"></span>Labour-led <span class="national"></span>National-led</div>
+        </section>
+
+        <section id="growth" class="figure">
+          <div class="figure-heading">
+            <div><h3>Spending growth in context</h3><p>Cumulative percentage change from the selected baseline, in nominal terms for monetary series.</p></div>
+            <label>Baseline<select id="baseline"></select></label>
+          </div>
+          <div id="growth-chart" class="chart"></div><p id="growth-note" class="note"></p>
+          <div class="figure-footer" data-figure="growth"></div>
+        </section>
+
+        <section id="size" class="figure">
+          <div class="figure-heading"><div><h3>Size of government</h3><p>Core Crown expenses as a share of GDP, with finance costs shown separately.</p></div></div>
+          <div id="size-chart" class="chart"></div><p class="note">Finance costs follow Treasury’s published expense classification. Forecast vintages show total expenses where a comparable finance-cost breakdown is unavailable.</p>
+          <div class="figure-footer" data-figure="size"></div>
+        </section>
+
+        <section id="composition" class="figure">
+          <div class="figure-heading">
+            <div><h3>Spending composition</h3><p>Published functions within annual core Crown expenses.</p></div>
+            <label>Measure<select id="composition-unit"><option value="share">Share of expenses</option><option value="nominal">NZ$ billion</option></select></label>
+          </div>
+          <div id="composition-chart" class="chart composition"></div><p id="composition-note" class="note"></p>
+          <div class="figure-footer" data-figure="composition"></div>
+        </section>
+
+        <section id="spending-bridge" class="figure">
+          <div class="figure-heading">
+            <div><h3>What changed spending</h3><p>Changes in annual core Crown expenses by function, with subtotals around changes in the lead party.</p></div>
+            <label>Measure<select id="bridge-unit"><option value="nominal">NZ$ billion</option><option value="gdp">Percentage points of GDP</option></select></label>
+          </div>
+          <div id="bridge-chart" class="chart bridge"></div><p id="bridge-note" class="note"></p>
+          <p class="note">Each handover is anchored to the June observation ending on or before the transition. Bars describe changes over each interval. Policy inherited from earlier governments, economic conditions and other factors can affect spending.</p>
+          <div class="figure-footer" data-figure="bridge"></div>
+        </section>
       </section>
 
       <section id="debt" class="figure">
@@ -87,45 +135,6 @@
         <div class="figure-heading"><div><h2>Fiscal performance</h2><p>Revenue, expenses and fiscal balances as shares of GDP.</p></div></div>
         <div id="fiscal-chart" class="chart"></div><p class="note">The operating balance covers the total Crown. The core Crown primary balance equals revenue minus expenses plus finance costs minus interest revenue. Verified inputs are available from 2018.</p>
         <div class="figure-footer" data-figure="fiscal"></div>
-      </section>
-
-      <section id="composition" class="figure">
-        <div class="figure-heading">
-          <div><h2>Spending composition</h2><p>Published functions within annual core Crown expenses.</p></div>
-          <label>Measure<select id="composition-unit"><option value="share">Share of expenses</option><option value="nominal">NZ$ billion</option></select></label>
-        </div>
-        <div id="composition-chart" class="chart composition"></div><p id="composition-note" class="note"></p>
-        <div class="figure-footer" data-figure="composition"></div>
-      </section>
-      <section id="demographics" class="figure" aria-labelledby="demographics-heading">
-        <div class="figure-heading">
-          <div><h2 id="demographics-heading">Population &amp; demographics</h2>
-          <p>New Zealand’s estimated resident population, births and deaths, migration, and how the population’s age and fertility have changed.</p></div>
-        </div>
-        <div class="demographic-panel">
-          <h3>Estimated resident population</h3>
-          <p id="population-latest" class="note"></p>
-          <div id="population-chart" class="chart"></div>
-          <div class="figure-footer" data-figure="population"></div>
-        </div>
-        <div class="demographic-panel">
-          <div class="figure-heading">
-            <h3>Population change</h3>
-            <label>Measure<select id="population-change"><option value="natural">Births and deaths</option><option value="migration">Net migration</option></select></label>
-          </div>
-          <p id="population-change-note" class="note"></p>
-          <div id="population-change-chart" class="chart"></div>
-          <div class="figure-footer" data-figure="population-change"></div>
-        </div>
-        <div class="demographic-panel">
-          <div class="figure-heading">
-            <h3>Age and fertility</h3>
-            <label>Measure<select id="population-profile"><option value="median_age">Median age</option><option value="fertility_rate">Total fertility rate</option></select></label>
-          </div>
-          <p id="population-profile-note" class="note"></p>
-          <div id="population-profile-chart" class="chart"></div>
-          <div class="figure-footer" data-figure="population-profile"></div>
-        </div>
       </section>
     </div>
 
