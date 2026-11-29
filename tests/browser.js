@@ -3,6 +3,19 @@
 // This file is loaded after the dashboard script on a temporary CI page.
 const timer = setInterval(() => {
   if (!document.getElementById("status").hidden) return;
+  const analysis = document.getElementById("analysis");
+  if (!analysis.open) {
+    if (charts.size || document.getElementById("briefing").hidden ||
+        document.getElementById("briefing-drivers").children.length !== 3) {
+      document.body.dataset.smoke = "failed";
+      document.body.dataset.smokeError = "Overview should show three spending drivers before opening any detailed charts";
+      clearInterval(timer);
+      return;
+    }
+    analysis.querySelector("summary").click();
+    return;
+  }
+  if (!charts.size) return;
   clearInterval(timer);
   const assert = (condition, message) => {
     if (!condition) throw new Error(message);

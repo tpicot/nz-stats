@@ -630,6 +630,44 @@ function renderTakeaways(baselineYear) {
   $("spending-takeaway").textContent = [realSummary, nominal + share].filter(Boolean).join(" ");
 }
 
+function renderBriefing(baselineYear) {
+  const start = actualByYear.get(baselineYear);
+  const end = data.actual.findLast(({ values }) =>
+    ["population", "real_spending_per_person", "net_core_debt", "gdp"]
+      .every((key) => Number.isFinite(values[key])));
+  const a = start.values;
+  const b = end.values;
+  const percent = (first, last) => 100 * (last / first - 1);
+  const change = (value) => value > 0 ? `rose ${number(value)}%`
+    : value < 0 ? `fell ${number(Math.abs(value))}%` : "held steady";
+  $("briefing-period").textContent = `June ${start.year} to June ${end.year} · actual figures`;
+  $("briefing-population").textContent = `The population ${change(percent(a.population, b.population))}, from ${number(a.population / 1e6, 2)} million to ${number(b.population / 1e6, 2)} million.`;
+  $("briefing-spending").textContent = `Spending per person ${change(percent(a.real_spending_per_person, b.real_spending_per_person))} after inflation.`;
+  $("briefing-spending-context").textContent = `Core Crown spending went from ${number(pct(a.expenses, a.gdp))}% to ${number(pct(b.expenses, b.gdp))}% of the economy. The per-person figure divides central government spending by the population.`;
+  $("briefing-debt").textContent = `Net core Crown debt went from ${number(pct(a.net_core_debt, a.gdp))}% to ${number(pct(b.net_core_debt, b.gdp))}% of the economy.`;
+
+  const separatePensions = [a, b].every((row) => Number.isFinite(row.welfare_other) &&
+    Number.isFinite(row.nz_superannuation));
+  const functions = data.functions.flatMap((key) => key === "welfare" && separatePensions
+    ? ["welfare_other", "nz_superannuation"] : [key]);
+  const drivers = functions.map((key) => [key, billions(b[key] - a[key])])
+    .filter(([, amount]) => amount > 0).sort((left, right) => right[1] - left[1]).slice(0, 3);
+  const labels = { welfare_other: "Other welfare and social security", welfare: "Welfare and pensions" };
+  $("briefing-drivers").replaceChildren(...drivers.map(([key, amount]) => {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = labels[key] ?? defs[key];
+    const total = document.createElement("strong");
+    total.textContent = `+NZ$${number(amount)} billion`;
+    const bar = document.createElement("span");
+    bar.className = "briefing-bar";
+    bar.style.width = `${100 * amount / drivers[0][1]}%`;
+    bar.setAttribute("aria-hidden", "true");
+    item.append(name, total, bar);
+    return item;
+  }));
+}
+
 async function init() {
   const embedded = $("dashboard-data");
   if (embedded) {
@@ -668,7 +706,30 @@ async function init() {
   selectYears($("baseline"), baselines, defaultBaseline);
   renderTakeaways(defaultBaseline);
   selectRange();
-  $("dashboard").hidden = false;
+  renderBriefing(defaultBaseline);
+  $("briefing").hidden = false;
+  const analysis = $("analysis");
+  analysis.hidden = false;
+  const openForLink = () => {
+    const target = document.getElementById(location.hash.slice(1));
+    if (!target || !analysis.contains(target)) return;
+    analysis.open = true;
+    requestAnimationFrame(() => target.scrollIntoView());
+  };
+  window.addEventListener("hashchange", openForLink);
+  openForLink();
+  const showCharts = () => {
+    if (!analysis.open) return;
+    if (!charts.size) setupCharts(defaultBaseline);
+    else charts.forEach((chart) => chart.resize());
+  };
+  analysis.addEventListener("toggle", showCharts);
+  showCharts();
+  $("status").hidden = true;
+}
+
+function setupCharts(defaultBaseline) {
+  const analysis = $("analysis");
   for (const name of names) charts.set(name, echarts.init($(`${name}-chart`)));
   footer("growth", ["treasury", "stats"]);
   footer("bridge", ["treasury", "annual"]);
@@ -711,17 +772,18 @@ async function init() {
   window.addEventListener("resize", () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
+      if (!analysis.open) return;
       charts.forEach((chart) => chart.resize());
       render();
     }, 100);
   });
   render();
   renderDemographics();
-  $("status").hidden = true;
 }
 
 init().catch((error) => {
   console.error(error);
-  $("dashboard").hidden = true;
+  $("analysis").hidden = true;
+  $("briefing").hidden = true;
   $("status").textContent = "The dashboard could not load. Source data is available below.";
 });

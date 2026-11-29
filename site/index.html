@@ -14,11 +14,10 @@
     <div class="wrap masthead-inner">
       <a class="wordmark" href="#top">The Crown Ledger</a>
       <nav aria-label="Explore by topic">
-        <a href="#demographics">Population</a>
-        <a href="#spending">Spending</a>
-        <a href="#debt">Debt</a>
-        <a href="#fiscal">Fiscal balance</a>
-        <a href="#taxation">Taxation</a>
+        <a href="#population-overview">Population</a>
+        <a href="#spending-overview">Spending</a>
+        <a href="#debt-overview">Debt</a>
+        <a href="#analysis">Charts</a>
         <a href="#data">Data</a>
       </nav>
     </div>
@@ -26,13 +25,42 @@
   <main id="top" class="wrap">
     <section class="intro" aria-labelledby="title">
       <h1 id="title">New Zealand’s public finances</h1>
-      <p>A chart-led guide to population and the public accounts, using official Stats NZ and Treasury data.</p>
+      <p>How the country has grown, how much central government spends, and how that compares with the size of the economy.</p>
     </section>
 
     <p id="status" role="status">Loading dashboard data…</p>
     <noscript>Enable JavaScript to explore the interactive charts. The source CSVs are available under Data and methodology.</noscript>
 
-    <div id="dashboard" hidden>
+    <div id="briefing" hidden>
+      <p class="briefing-period" id="briefing-period"></p>
+      <section id="population-overview" class="briefing-section">
+        <h2>How much has the population grown?</h2>
+        <p class="briefing-finding" id="briefing-population"></p>
+        <p class="briefing-meta"><a href="#demographics">Explore population</a> · <a href="https://www.stats.govt.nz/topics/population/">Stats NZ</a></p>
+      </section>
+      <section id="spending-overview" class="briefing-section">
+        <h2>How much more does the government spend?</h2>
+        <p class="briefing-finding" id="briefing-spending"></p>
+        <p id="briefing-spending-context"></p>
+        <p class="briefing-meta"><a href="#growth">Explore spending</a> · <a href="https://www.treasury.govt.nz/publications/information-release/data-fiscal-time-series-historical-fiscal-indicators">Treasury</a></p>
+      </section>
+      <section id="where-spending-went" class="briefing-section">
+        <h2>Where did spending rise the most?</h2>
+        <p>Largest increases in annual spending, in dollars reported at the time.</p>
+        <ol id="briefing-drivers" class="briefing-bars"></ol>
+        <p class="briefing-meta"><a href="#spending-bridge">Explore the breakdown</a> · <a href="https://www.treasury.govt.nz/publications/information-release/data-fiscal-time-series-historical-fiscal-indicators">Treasury</a></p>
+      </section>
+      <section id="debt-overview" class="briefing-section">
+        <h2>How much debt does the government have?</h2>
+        <p class="briefing-finding" id="briefing-debt"></p>
+        <p>Comparing debt with the size of the economy makes it easier to compare different years.</p>
+        <p class="briefing-meta"><a href="#debt">Explore debt</a> · <a href="https://www.treasury.govt.nz/publications/information-release/data-fiscal-time-series-historical-fiscal-indicators">Treasury</a></p>
+      </section>
+    </div>
+
+    <details id="analysis" class="analysis" hidden>
+      <summary>Explore the detailed charts</summary>
+      <div id="dashboard">
       <section id="demographics" class="chapter" aria-labelledby="demographics-heading">
         <div class="chapter-heading">
           <h2 id="demographics-heading">Population &amp; demographics</h2>
@@ -90,7 +118,7 @@
 
         <section id="growth" class="figure">
           <div class="figure-heading">
-            <div><h3>Has government spending outgrown New Zealand?</h3>
+            <div><h3>Government spending compared with inflation and population</h3>
               <p>Compare core Crown spending in real dollars per person, in nominal dollars, or as a share of the economy.</p></div>
             <div class="chart-controls">
               <label>Measure<select id="spending-view"><option value="real">Real NZ$ per person</option><option value="nominal">Nominal NZ$ billion</option><option value="gdp">Share of GDP</option><option value="real_index">Real spending by function (indexed)</option><option value="comparison">Growth comparison</option></select></label>
@@ -147,7 +175,7 @@
 
       <section id="fiscal" class="figure">
         <div class="figure-heading"><div><h2>Fiscal balance</h2><p>Annual surplus or deficit under the selected measure.</p></div>
-          <label>Measure<select id="fiscal-series"><option value="obegalx">OBEGAL excluding ACC</option><option value="obegal">OBEGAL</option><option value="primary">Core Crown primary balance</option><option value="cyclic_obegalx">Cyclically adjusted OBEGALx</option><option value="structural_obegalx">Structural OBEGALx</option><option value="operating_balance">Total Crown operating balance</option></select></label>
+          <label>Measure<select id="fiscal-series"><option value="obegalx">Operating surplus or deficit, excluding ACC</option><option value="obegal">OBEGAL</option><option value="primary">Core Crown primary balance</option><option value="cyclic_obegalx">Cyclically adjusted OBEGALx</option><option value="structural_obegalx">Structural OBEGALx</option><option value="operating_balance">Total Crown operating balance</option></select></label>
         </div>
         <div id="fiscal-chart" class="chart"></div><p id="fiscal-basis" class="note"></p>
         <div class="figure-footer" data-figure="fiscal"></div>
@@ -159,7 +187,8 @@
         <div id="tax-chart" class="chart"></div><p id="tax-basis" class="note"></p>
         <div class="figure-footer" data-figure="tax"></div>
       </section>
-    </div>
+      </div>
+    </details>
 
     <section id="data" class="figure data-section">
       <h2>Data and methodology</h2>

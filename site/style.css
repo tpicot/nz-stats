@@ -151,3 +151,17 @@ summary { cursor: pointer; font-weight: 650; }
 
 .checkbox { display: flex; align-items: center; gap: .4rem; margin-top: .45rem; }
 .checkbox input { accent-color: var(--accent); }
+
+#briefing { max-width: 770px; }
+.briefing-period, .briefing-meta { color: var(--muted); font-size: .9rem; }
+.briefing-period { margin: 1rem 0 0; font-weight: 650; }
+.briefing-section { padding: 1.3rem 0 1.45rem; border-bottom: 1px solid var(--line); scroll-margin-top: 1rem; }
+.briefing-section p { margin: .5rem 0 0; }
+.briefing-finding { color: var(--accent); font-size: 1.18rem; font-weight: 650; }
+.briefing-bars { list-style: none; padding: 0; margin: 1rem 0; }
+.briefing-bars li { display: grid; grid-template-columns: 1fr auto; gap: .18rem .7rem; margin-bottom: .6rem; }
+.briefing-bars strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.briefing-bar { grid-column: 1 / -1; display: block; height: .4rem; background: var(--accent); }
+.analysis { max-width: none; margin: 1.7rem 0; }
+.analysis > summary { border: 1px solid var(--line); background: var(--tint); color: var(--accent); padding: .7rem 1rem; }
+@media (max-width: 450px) { .briefing-bars li { font-size: .88rem; } }

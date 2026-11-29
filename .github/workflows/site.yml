@@ -60,7 +60,9 @@ jobs:
         run: |
           google-chrome --headless --disable-dev-shm-usage --no-sandbox --virtual-time-budget=8000 \
             --dump-dom "file://$PWD/offline/the-crown-ledger.html" > offline-smoke.html
-          test "$(grep -o '<canvas' offline-smoke.html | wc -l)" -ge 10
+          grep -q 'id="briefing-population">The population' offline-smoke.html
+          grep -q 'id="briefing-spending">Spending per person' offline-smoke.html
+          grep -q 'id="analysis" class="analysis">' offline-smoke.html
           grep -q 'id="status" role="status" hidden' offline-smoke.html
       - name: Save validated data update
         if: github.event_name == 'schedule'
