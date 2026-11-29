@@ -45,3 +45,27 @@ environment,2026-09-30,600,interim_sep_2026,printed p. 26/Environmental protecti
 other_expenses,2025-06-30,127,annual_2026,printed p. 156/Other expenses in detailed functional schedule,12
 other_expenses,2026-06-30,189,annual_2026,printed p. 156/Other expenses in detailed functional schedule,12
 other_expenses,2026-09-30,18,interim_sep_2026,printed p. 26/Other expenses in detailed functional schedule,3
+interest_revenue,2019-06-30,1099,annual_2019,"PDF page 56 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2019",12
+interest_revenue,2018-06-30,1175,annual_2019,"PDF page 56 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2018",12
+nz_superannuation,2019-06-30,14562,annual_2019,"PDF page 73 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2019",12
+nz_superannuation,2018-06-30,13699,annual_2019,"PDF page 73 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2018",12
+interest_revenue,2021-06-30,716,annual_2021,"PDF page 54 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2021",12
+interest_revenue,2020-06-30,850,annual_2021,"PDF page 54 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2020",12
+nz_superannuation,2021-06-30,16569,annual_2021,"PDF page 76 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2021",12
+nz_superannuation,2020-06-30,15521,annual_2021,"PDF page 76 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2020",12
+interest_revenue,2022-06-30,858,annual_2022,"PDF page 57 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2022",12
+interest_revenue,2021-06-30,716,annual_2022,"PDF page 57 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2021",12
+nz_superannuation,2022-06-30,17764,annual_2022,"PDF page 81 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2022",12
+nz_superannuation,2021-06-30,16569,annual_2022,"PDF page 81 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2021",12
+interest_revenue,2023-06-30,2862,annual_2023,"PDF page 57 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2023",12
+interest_revenue,2022-06-30,858,annual_2023,"PDF page 57 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2022",12
+nz_superannuation,2023-06-30,19517,annual_2023,"PDF page 80 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2023",12
+nz_superannuation,2022-06-30,17764,annual_2023,"PDF page 80 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2022",12
+interest_revenue,2024-06-30,4441,annual_2024,"PDF page 51 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2024",12
+interest_revenue,2023-06-30,2862,annual_2024,"PDF page 51 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2023",12
+nz_superannuation,2024-06-30,21574,annual_2024,"PDF page 78 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2024",12
+nz_superannuation,2023-06-30,19517,annual_2024,"PDF page 78 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2023",12
+interest_revenue,2025-06-30,4189,annual_2025,"PDF page 51 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2025",12
+interest_revenue,2024-06-30,4441,annual_2025,"PDF page 51 (one-based)/Statement of Segments, Core Crown Interest revenue; Actual 2024",12
+nz_superannuation,2025-06-30,23191,annual_2025,"PDF page 77 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2025",12
+nz_superannuation,2024-06-30,21574,annual_2025,"PDF page 77 (one-based)/Transfer Payments and Subsidies, New Zealand superannuation; Actual 2024",12

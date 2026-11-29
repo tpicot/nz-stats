@@ -119,5 +119,71 @@
     "sha256": "8f248243152eda7cb52ef707ed643a64c18492f923c2e6ca94002442ef20c278",
     "upstream_sha256": "8f248243152eda7cb52ef707ed643a64c18492f923c2e6ca94002442ef20c278",
     "reader": ""
+  },
+  {
+    "release_id": "annual_2019",
+    "publisher": "NZ Treasury",
+    "publication_date": "2019-10-08",
+    "retrieval_date": "2026-11-29",
+    "url": "https://www.treasury.govt.nz/sites/default/files/2019-10/fsgnz-2019.pdf",
+    "file": "annual19.pdf",
+    "sha256": "b9fdeb9c6d3154ad1f4eee4ff2e8c40d47133da79b85457fec7166977ed88e5d",
+    "upstream_sha256": "b9fdeb9c6d3154ad1f4eee4ff2e8c40d47133da79b85457fec7166977ed88e5d",
+    "reader": ""
+  },
+  {
+    "release_id": "annual_2021",
+    "publisher": "NZ Treasury",
+    "publication_date": "2021-10-12",
+    "retrieval_date": "2026-11-29",
+    "url": "https://www.treasury.govt.nz/sites/default/files/2021-10/fsgnz-2021.pdf",
+    "file": "annual21.pdf",
+    "sha256": "afacd266da8c3bd27ed4e0649ceb61be7d1a9f9b07b10671e697e8525823c365",
+    "upstream_sha256": "afacd266da8c3bd27ed4e0649ceb61be7d1a9f9b07b10671e697e8525823c365",
+    "reader": ""
+  },
+  {
+    "release_id": "annual_2022",
+    "publisher": "NZ Treasury",
+    "publication_date": "2022-10-05",
+    "retrieval_date": "2026-11-29",
+    "url": "https://www.treasury.govt.nz/sites/default/files/2022-10/fsgnz-2022.pdf",
+    "file": "annual22.pdf",
+    "sha256": "8ad7361b2a19cf7166c692321b39bd92ba7d9ecb3e6b9490aa5c1cb14588ecbd",
+    "upstream_sha256": "8ad7361b2a19cf7166c692321b39bd92ba7d9ecb3e6b9490aa5c1cb14588ecbd",
+    "reader": ""
+  },
+  {
+    "release_id": "annual_2023",
+    "publisher": "NZ Treasury",
+    "publication_date": "2023-10-05",
+    "retrieval_date": "2026-11-29",
+    "url": "https://www.treasury.govt.nz/sites/default/files/2023-10/fsgnz-2023.pdf",
+    "file": "annual23.pdf",
+    "sha256": "3ebca53cc4615f9ddf42af0d2593a9cc4fbfbf8f63a6c7b689e533214906a060",
+    "upstream_sha256": "3ebca53cc4615f9ddf42af0d2593a9cc4fbfbf8f63a6c7b689e533214906a060",
+    "reader": ""
+  },
+  {
+    "release_id": "annual_2024",
+    "publisher": "NZ Treasury",
+    "publication_date": "2024-10-10",
+    "retrieval_date": "2026-11-29",
+    "url": "https://www.treasury.govt.nz/sites/default/files/2024-10/fsgnz-2024.pdf",
+    "file": "annual24.pdf",
+    "sha256": "4addf3c1664ca042289b8cbea11073f67b46e859d5411246f7e0f466989a67dc",
+    "upstream_sha256": "4addf3c1664ca042289b8cbea11073f67b46e859d5411246f7e0f466989a67dc",
+    "reader": ""
+  },
+  {
+    "release_id": "annual_2025",
+    "publisher": "NZ Treasury",
+    "publication_date": "2025-10-09",
+    "retrieval_date": "2026-11-29",
+    "url": "https://www.treasury.govt.nz/sites/default/files/2025-10/fsgnz-2025.pdf",
+    "file": "annual25.pdf",
+    "sha256": "556a0262de73fff055e0391dd7e53ddc36268501d33a2255d2add1f77badec21",
+    "upstream_sha256": "556a0262de73fff055e0391dd7e53ddc36268501d33a2255d2add1f77badec21",
+    "reader": ""
   }
 ]

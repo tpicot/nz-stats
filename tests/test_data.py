@@ -101,6 +101,25 @@ class DataTest(unittest.TestCase):
                 self.assertEqual(sum(self.value(sid, end, "annual_2026") for sid in members),
                                  self.value(combined, end))
 
+    def test_annual_pension_and_interest_backfill(self):
+        expected = {
+            2018: (13699, 1175),
+            2019: (14562, 1099),
+            2020: (15521, 850),
+            2021: (16569, 716),
+            2022: (17764, 858),
+            2023: (19517, 2862),
+            2024: (21574, 4441),
+            2025: (23191, 4189),
+            2026: (24721, 3519),
+        }
+        for sid, column in (("nz_superannuation", 0), ("interest_revenue", 1)):
+            actuals = {}
+            for (series, end, release), value in self.values.items():
+                if series == sid and end.endswith("-06-30") and release.startswith("annual_"):
+                    actuals.setdefault(int(end[:4]), set()).add(value)
+            self.assertEqual(actuals, {year: {values[column]} for year, values in expected.items()})
+
     def test_debt_concepts_and_coverage(self):
         for sid, start, end, count in [
             ("net_core_debt", "1992-06-30", "2026-06-30", 35),
