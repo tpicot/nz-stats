@@ -165,3 +165,7 @@ summary { cursor: pointer; font-weight: 650; }
 .analysis { max-width: none; margin: 1.7rem 0; }
 .analysis > summary { border: 1px solid var(--line); background: var(--tint); color: var(--accent); padding: .7rem 1rem; }
 @media (max-width: 450px) { .briefing-bars li { font-size: .88rem; } }
+
+.briefing-figure { margin: .8rem 0 0; }
+.briefing-figure figcaption { color: var(--muted); font-size: .85rem; }
+.briefing-chart { height: 208px; width: 100%; }

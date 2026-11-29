@@ -5,10 +5,11 @@ const timer = setInterval(() => {
   if (!document.getElementById("status").hidden) return;
   const analysis = document.getElementById("analysis");
   if (!analysis.open) {
-    if (charts.size || document.getElementById("briefing").hidden ||
+    if (charts.size || document.querySelectorAll(".briefing-chart canvas").length < 3 ||
+        document.getElementById("briefing").hidden ||
         document.getElementById("briefing-drivers").children.length !== 3) {
       document.body.dataset.smoke = "failed";
-      document.body.dataset.smokeError = "Overview should show three spending drivers before opening any detailed charts";
+      document.body.dataset.smokeError = "Overview should show its own three trend charts and three spending drivers before opening detailed charts";
       clearInterval(timer);
       return;
     }

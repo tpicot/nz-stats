@@ -630,6 +630,36 @@ function renderTakeaways(baselineYear) {
   $("spending-takeaway").textContent = [realSummary, nominal + share].filter(Boolean).join(" ");
 }
 
+function briefingLine(id, rows, getValue, format, title) {
+  const chart = echarts.init($(id));
+  chart.setOption({
+    animation: false,
+    aria: { enabled: true },
+    grid: { top: 15, right: 22, bottom: 30, left: 8, containLabel: true },
+    xAxis: {
+      type: "category", boundaryGap: false,
+      data: rows.map((row) => String(row.year)),
+      axisLabel: { color: "#526563", hideOverlap: true, showMinLabel: true, showMaxLabel: true },
+      axisTick: { show: false }, axisLine: { lineStyle: { color: "#b8c8c4" } },
+    },
+    yAxis: {
+      type: "value", scale: true, splitNumber: 4,
+      axisLabel: { formatter: format, color: "#526563" },
+      splitLine: { lineStyle: { color: "#dce5e2" } },
+    },
+    tooltip: {
+      trigger: "axis", confine: true,
+      formatter: ([item]) => `June ${item.name}<br>${item.value == null ? "No observation" : format(item.value)}`,
+    },
+    series: [baseLine(title, palette[0], rows.map(({ values }) => {
+      const value = getValue(values);
+      return Number.isFinite(value) ? value : null;
+    }), { showSymbol: true, symbolSize: 5 })],
+  });
+  const observer = new ResizeObserver(() => chart.resize());
+  observer.observe($(id));
+}
+
 function renderBriefing(baselineYear) {
   const start = actualByYear.get(baselineYear);
   const end = data.actual.findLast(({ values }) =>
@@ -637,6 +667,13 @@ function renderBriefing(baselineYear) {
       .every((key) => Number.isFinite(values[key])));
   const a = start.values;
   const b = end.values;
+  const rows = data.actual.filter(({ year }) => year >= start.year && year <= end.year);
+  briefingLine("briefing-population-chart", rows, (v) => v.population,
+    (v) => `${number(v / 1e6, 2)}m`, "Population");
+  briefingLine("briefing-spending-chart", rows, (v) => v.real_spending_per_person,
+    (v) => `NZ$${number(v, 0)}`, "Annual spending per person after inflation");
+  briefingLine("briefing-debt-chart", rows, (v) => pct(v.net_core_debt, v.gdp),
+    (v) => `${number(v, 1)}%`, "Net core Crown debt as a share of GDP");
   const percent = (first, last) => 100 * (last / first - 1);
   const change = (value) => value > 0 ? `rose ${number(value)}%`
     : value < 0 ? `fell ${number(Math.abs(value))}%` : "held steady";
@@ -706,8 +743,8 @@ async function init() {
   selectYears($("baseline"), baselines, defaultBaseline);
   renderTakeaways(defaultBaseline);
   selectRange();
-  renderBriefing(defaultBaseline);
   $("briefing").hidden = false;
+  renderBriefing(defaultBaseline);
   const analysis = $("analysis");
   analysis.hidden = false;
   const openForLink = () => {
