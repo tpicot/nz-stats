@@ -1,0 +1,418 @@
+"use strict";
+
+const $ = (id) => document.getElementById(id);
+const palette = ["#146a60", "#284d83", "#a44b45", "#81589a", "#966419", "#507c9b",
+  "#6f7f38", "#b47185", "#41747d", "#6b6360", "#a79258", "#496158"];
+const partyColour = { Labour: "#a53e54", National: "#255d98" };
+const shading = { Labour: "#f9e7ea", National: "#e7eef8" };
+const tick = (year) => Date.UTC(year, 5, 30);
+const pct = (numerator, denominator) =>
+  Number.isFinite(numerator) && denominator > 0 ? 100 * numerator / denominator : null;
+const billions = (value) => Number.isFinite(value) ? value / 1000 : null;
+const number = (value, digits = 1) => new Intl.NumberFormat("en-NZ", {
+  maximumFractionDigits: digits, minimumFractionDigits: digits,
+}).format(value);
+const defs = {
+  expenses: "Core Crown expenses", net_core_debt: "Net core Crown debt", cpi: "Consumer prices",
+  population: "Population", stats_gdp: "Nominal GDP", revenue: "Core Crown revenue",
+  primary: "Core Crown primary balance", operating_balance: "Total Crown operating balance",
+  welfare: "Welfare and pensions", welfare_other: "Other welfare incl. GSF",
+  nz_superannuation: "NZ Superannuation", law_order: "Law and order",
+  administration: "Government services", transport: "Transport and comms",
+  economic_services: "Economic services", other_functions: "Other functions",
+  finance_costs: "Finance costs", fx_losses: "Net FX losses / gains",
+  health: "Health", education: "Education", defence: "Defence",
+};
+const sources = {
+  treasury: ["NZ Treasury historical indicators", "https://www.treasury.govt.nz/publications/information-release/data-fiscal-time-series-historical-fiscal-indicators"],
+  stats: ["Stats NZ", "https://www.stats.govt.nz/"],
+  annual: ["Treasury annual statements", "https://www.treasury.govt.nz/publications/financial-statements-government/year-end-financial-statements"],
+  forecast: ["Treasury forecast vintages", "https://www.treasury.govt.nz/publications/budgets/forecasts"],
+};
+const names = ["growth", "bridge", "size", "debt", "fiscal", "composition"];
+const charts = new Map();
+const exportsByFigure = new Map();
+const compact = () => window.innerWidth <= 650;
+let data;
+let actualByYear;
+let latestFiscal;
+let settings;
+
+function selectYears(element, years, selected) {
+  element.replaceChildren(...years.map((year) => new Option(String(year), String(year), false, year === selected)));
+}
+
+function download(content, file, type) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([content], { type }));
+  link.download = file;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function csvCell(value) {
+  return '"' + String(value ?? "").replaceAll('"', '""') + '"';
+}
+
+function footer(name, keys) {
+  const foot = document.querySelector(`[data-figure="${name}"]`);
+  const attribution = document.createElement("div");
+  attribution.append("Sources ");
+  keys.forEach((key, index) => {
+    if (index) attribution.append(" · ");
+    const link = document.createElement("a");
+    [link.textContent, link.href] = sources[key];
+    attribution.append(link);
+  });
+  const controls = document.createElement("div");
+  controls.className = "actions";
+  for (const [label, handler] of [
+    ["CSV", () => {
+      const table = exportsByFigure.get(name);
+      download(table.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n",
+        `crown-ledger-${name}.csv`, "text/csv;charset=utf-8");
+    }],
+    ["PNG", () => {
+      const link = document.createElement("a");
+      link.href = charts.get(name).getDataURL({ type: "png", pixelRatio: 2, backgroundColor: "#ffffff" });
+      link.download = `crown-ledger-${name}.png`;
+      link.click();
+    }],
+  ]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.setAttribute("aria-label", `Download ${name} chart ${label}`);
+    button.addEventListener("click", handler);
+    controls.append(button);
+  }
+  foot.replaceChildren(attribution, controls);
+}
+
+function governmentAreas(start, end) {
+  return data.governments.flatMap((term) => {
+    const a = Math.max(start, Date.parse(term.start_date));
+    const b = Math.min(end, term.end_date ? Date.parse(term.end_date) : end);
+    return a < b ? [[{ xAxis: a, itemStyle: { color: shading[term.lead_party] || "#f2f3f3" } }, { xAxis: b }]] : [];
+  });
+}
+
+function selected() {
+  return {
+    from: Number($("start-year").value),
+    to: Number($("end-year").value),
+    baseline: Number($("baseline").value),
+    forecast: $("forecast").value,
+    bridgeUnit: $("bridge-unit").value,
+    debtUnit: $("debt-unit").value,
+    compositionUnit: $("composition-unit").value,
+  };
+}
+
+function selectRange(changed) {
+  const latest = latestFiscal.year;
+  const earliest = data.actual.find((row) => row.values.net_core_debt != null).year;
+  const range = Array.from({ length: latest - earliest + 1 }, (_, i) => earliest + i);
+  const vintage = $("forecast").value;
+  const maxYear = vintage ? data.forecasts[vintage].at(-1).year : latest;
+  const previousStart = Number($("start-year").value) || Math.max(earliest, Math.min(2018, latest - 1));
+  const previousEnd = Number($("end-year").value) || latest;
+  let end = changed === "forecast" ? maxYear : Math.min(previousEnd, maxYear);
+  let start = previousStart;
+  if (start >= end) {
+    if (changed === "start-year") end = start + 1;
+    else start = end - 1;
+  }
+  selectYears($("start-year"), range.filter((year) => year < maxYear), start);
+  selectYears($("end-year"), Array.from({ length: maxYear - earliest }, (_, i) => earliest + i + 1), end);
+}
+
+function baseLine(name, colour, points, options = {}) {
+  return {
+    name, type: "line", data: points, showSymbol: false, symbol: "circle", connectNulls: false,
+    itemStyle: { color: colour }, lineStyle: { color: colour, width: 2.2 }, emphasis: { focus: "series" },
+    ...options,
+  };
+}
+
+function timeChart(id, labels, calculate, unit, options = {}) {
+  const from = Math.min(settings.to - 1, Math.max(settings.from, options.minYear ?? settings.from));
+  const actual = data.actual.filter((row) => row.year >= from && row.year <= settings.to);
+  const last = latestFiscal;
+  const forecast = settings.forecast && options.forecast
+    ? data.forecasts[settings.forecast].filter((row) => row.year > last.year &&
+        row.year >= settings.from && row.year <= settings.to) : [];
+  const min = tick(from);
+  const max = tick(settings.to);
+  const points = (rows, key) => rows.map((row) => [tick(row.year), calculate(key, row.values, row.year)]);
+  const values = [];
+  const series = labels.flatMap(([key, name], index) => {
+    const colour = palette[index % palette.length];
+    const observed = points(actual, key);
+    const projected = points(forecast, key);
+    const lines = [];
+    observed.forEach(([when, value]) => {
+      if (value != null) values.push([new Date(when).getUTCFullYear(), "actual", name, value, unit]);
+    });
+    projected.forEach(([when, value]) => {
+      if (value != null) values.push([new Date(when).getUTCFullYear(), settings.forecast, name, value, unit]);
+    });
+    if (observed.some(([, value]) => value != null)) {
+      const stack = options.stack ? { stack: "functions", stackStrategy: "all", areaStyle: { opacity: 0.84 },
+        lineStyle: { width: 0.9 } } : {};
+      lines.push(baseLine(name, colour, observed, stack));
+    }
+    if (projected.some(([, value]) => value != null)) {
+      const anchor = calculate(key, last.values, last.year);
+      const connected = anchor != null && last.year >= settings.from
+        ? [[tick(last.year), anchor], ...projected] : projected;
+      lines.push(baseLine(`${name} · forecast`, colour, connected, {
+        lineStyle: { color: colour, width: 2.2, type: "dashed" },
+      }));
+    }
+    return lines;
+  });
+  exportsByFigure.set(id, [["fiscal_year_ended_june", "status_or_vintage", "series", "value", "unit"], ...values]);
+  const chart = charts.get(id);
+  if (!series.length) {
+    chart.setOption({ animation: false, title: { text: "No observations in this date range", left: "center", top: "middle",
+      textStyle: { fontSize: 15, fontWeight: "normal", color: "#526563" } } }, true);
+    return;
+  }
+  series[0].markArea = { silent: true, label: { show: false }, data: governmentAreas(min, max) };
+  chart.setOption({
+    useUTC: true, animation: false, backgroundColor: "#ffffff",
+    aria: { enabled: true },
+    grid: { left: 12, right: 17, top: 28, bottom: compact() ? 78 : 67, containLabel: true },
+    legend: { type: "scroll", bottom: 7, left: 4, right: 4,
+      textStyle: { fontSize: 12, color: "#364b49" } },
+    tooltip: {
+      trigger: "axis", confine: true, order: "seriesAsc",
+      formatter(items) {
+        const date = new Date(items[0].axisValue);
+        const day = date.toISOString().slice(0, 10);
+        const term = data.governments.find((g) => g.start_date <= day && (!g.end_date || day < g.end_date));
+        const rows = items.filter((item) => Number.isFinite(item.value?.[1])).map((item) =>
+          `${item.marker}${item.seriesName} &nbsp; <strong>${number(item.value[1], options.digits ?? 1)} ${unit}</strong>`);
+        return [`<strong>June ${date.getUTCFullYear()}</strong>`,
+          ...(term ? [`${term.prime_minister} · ${term.lead_party}-led`] : []), ...rows].join("<br>");
+      },
+    },
+    xAxis: { type: "time", min, max, splitNumber: compact() ? 4 : 8,
+      axisLabel: { color: "#526563", hideOverlap: true, formatter: (value) => String(new Date(value).getUTCFullYear()) },
+      axisLine: { lineStyle: { color: "#b8c8c4" } }, axisPointer: { snap: true } },
+    yAxis: { type: "value", name: unit, nameTextStyle: { color: "#526563", align: "left" },
+      axisLabel: { color: "#526563" }, splitLine: { lineStyle: { color: "#dce5e2" } } },
+    series,
+  }, true);
+}
+
+function bridge() {
+  const id = "bridge";
+  const chart = charts.get(id);
+  const unit = settings.bridgeUnit === "gdp" ? "pp of GDP" : "NZ$bn";
+  const matching = data.actual.filter((row) => row.year >= settings.from && row.year <= settings.to
+    && Number.isFinite(row.values.expenses) && data.functions.every((key) => Number.isFinite(row.values[key])));
+  const first = matching[0];
+  const last = matching.at(-1);
+  const headers = ["label", "from_fiscal_year", "to_fiscal_year", "lead_party", "bar_start", "bar_end", "value", "unit"];
+  if (!first || first === last) {
+    exportsByFigure.set(id, [headers]);
+    $("bridge-note").textContent = "Select a range with at least two June observations for functional expenses.";
+    chart.setOption({ animation: false, title: { text: "No bridge for this range", left: "center", top: "middle" } }, true);
+    return;
+  }
+  const divide = (value, row) => settings.bridgeUnit === "gdp" ? pct(value, row.values.gdp) : billions(value);
+  const value = (row, key) => divide(row.values[key] ?? 0, row);
+  const handovers = data.governments.filter((term, i) => i && term.lead_party !== data.governments[i - 1].lead_party);
+  const boundaries = new Map([[first.year, null], [last.year, null]]);
+  for (const term of handovers) {
+    const year = Number(term.start_date.slice(0, 4)) - (term.start_date.slice(5) < "06-30" ? 1 : 0);
+    if (year > first.year && year < last.year && actualByYear.has(year)) boundaries.set(year, term);
+  }
+  const filled = [...boundaries].sort(([a], [b]) => a - b);
+  const split = filled.every(([year]) => Number.isFinite(actualByYear.get(year).values.welfare_other));
+  const functions = data.functions.flatMap((key) => key === "welfare" && split
+    ? ["welfare_other", "nz_superannuation"] : [key]);
+  if (first.year <= 1996) functions.push("fx_losses");
+
+  const bars = [];
+  const add = (label, from, to, party, start, end, total = false) => {
+    bars.push({ label, from, to, party, start, end, total });
+  };
+  add(`June ${first.year} total`, first.year, first.year, "", 0, value(first, "expenses"), true);
+  for (let i = 1; i < filled.length; i++) {
+    const [from, transition] = filled[i - 1];
+    const [to] = filled[i];
+    const a = actualByYear.get(from);
+    const b = actualByYear.get(to);
+    const anchor = new Date(tick(from)).toISOString().slice(0, 10);
+    const party = transition?.lead_party ?? data.governments.find((term) => term.start_date <= anchor &&
+      (!term.end_date || term.end_date > anchor))?.lead_party ?? "";
+    let running = value(a, "expenses");
+    for (const key of functions) {
+      const change = value(b, key) - value(a, key);
+      add(defs[key], from, to, party, running, running + change);
+      running += change;
+    }
+    const total = value(b, "expenses");
+    if (Math.abs(running - total) > 0.000001) throw new Error(`Bridge failed to reconcile in ${to}`);
+    add(`June ${to} ${i === filled.length - 1 ? "total" : "subtotal"}`, from, to, "", 0, total, true);
+  }
+  const mode = settings.bridgeUnit === "gdp" ? "Percentage-point changes in share of GDP." : "Changes in nominal NZ dollars.";
+  $("bridge-note").textContent = `${mode} ${split ? "NZ Superannuation is shown separately." : "Pensions are included in welfare where separate verified figures are unavailable."}`;
+  exportsByFigure.set(id, [headers, ...bars.map((b) =>
+    [b.label, b.from, b.to, b.party, b.start, b.end, b.end - b.start, unit])]);
+  const element = $("bridge-chart");
+  element.style.height = `${Math.max(380, 28 * bars.length + 65)}px`;
+  chart.resize();
+  chart.setOption({
+    animation: false, backgroundColor: "#ffffff", aria: { enabled: true },
+    grid: { top: 30, right: 22, bottom: 27, left: compact() ? 134 : 173 },
+    xAxis: { type: "value", name: unit, nameLocation: "start", nameGap: 7,
+      nameTextStyle: { color: "#526563" }, axisLabel: { color: "#526563" },
+      splitLine: { lineStyle: { color: "#dce5e2" } } },
+    yAxis: { type: "category", inverse: true, data: bars.map((b) => b.label),
+      axisTick: { show: false }, axisLine: { show: false },
+      axisLabel: { interval: 0, color: "#364b49", width: compact() ? 123 : 160, overflow: "truncate" } },
+    tooltip: { confine: true, formatter(item) {
+      const bar = bars[item.dataIndex];
+      const amount = bar.end - bar.start;
+      return `<strong>${bar.label}</strong><br>${bar.from}–${bar.to}<br>${amount > 0 && !bar.total ? "+" : ""}${number(amount, 2)} ${unit}${bar.party ? `<br>${bar.party}-led interval` : ""}`;
+    } },
+    series: [{
+      type: "custom", encode: { x: [1, 2], y: 0 },
+      data: bars.map((bar, index) => [index, bar.start, bar.end]),
+      renderItem(params, api) {
+        const b = bars[params.dataIndex];
+        const a = api.coord([b.start, api.value(0)]);
+        const z = api.coord([b.end, api.value(0)]);
+        const height = api.size([0, 1])[1] * .61;
+        return { type: "rect", shape: { x: Math.min(a[0], z[0]), y: a[1] - height / 2,
+          width: Math.max(1, Math.abs(z[0] - a[0])), height }, style: {
+          fill: b.total ? "#174d48" : partyColour[b.party] || "#778a86", opacity: b.end < b.start ? .61 : 1,
+        } };
+      },
+    }],
+  }, true);
+}
+
+function render() {
+  settings = selected();
+  const baseline = actualByYear.get(settings.baseline).values;
+  const growthKeys = ["expenses", "net_core_debt", "cpi", "population", "stats_gdp"];
+  timeChart("growth", growthKeys.map((key) => [key, defs[key]]), (key, value, year) =>
+    year < settings.baseline || !Number.isFinite(value[key]) ? null : 100 * (value[key] / baseline[key] - 1), "%", { minYear: settings.baseline });
+  $("growth-note").textContent = `Baseline June ${settings.baseline}. Growth is shown from the baseline onward. The series use June actuals.`;
+  bridge();
+  timeChart("size", [
+    ["expenses", "Total core Crown expenses"], ["non_interest", "Expenses excluding finance costs"], ["finance_costs", "Finance costs"],
+  ], (key, v) => pct(key === "non_interest" ? v.expenses - v.finance_costs : v[key], v.gdp), "% of GDP", { forecast: true });
+  const latest = latestFiscal;
+  const debt = settings.debtUnit;
+  const debtLabels = { gdp: "% of GDP", nominal: "NZ$bn", real: "NZ$bn", capita: "NZ$ per person" };
+  timeChart("debt", [["net_core_debt", defs.net_core_debt]], (_, v) => {
+    if (debt === "gdp") return pct(v.net_core_debt, v.gdp);
+    if (debt === "nominal") return billions(v.net_core_debt);
+    if (debt === "real") return v.cpi > 0 && Number.isFinite(v.net_core_debt) ? billions(v.net_core_debt) * latest.values.cpi / v.cpi : null;
+    return v.population > 0 && Number.isFinite(v.net_core_debt) ? v.net_core_debt * 1e6 / v.population : null;
+  }, debtLabels[debt], { forecast: debt === "gdp" || debt === "nominal", digits: debt === "capita" ? 0 : 1 });
+  $("debt-note").textContent = debt === "real" ? `In June ${latest.year} dollars using the all-groups CPI.`
+    : debt === "capita" ? "Uses the estimated resident population at 30 June." : "";
+  timeChart("fiscal", ["revenue", "expenses", "operating_balance", "primary"].map((key) => [key, defs[key]]),
+    (key, v) => pct(v[key], v.gdp), "% of GDP", { forecast: true });
+
+  const compositionFrom = Math.max(settings.from, 1994);
+  const split = compositionFrom >= 2018;
+  const keys = data.functions.flatMap((key) => key === "welfare" && split
+    ? ["welfare_other", "nz_superannuation"] : [key]);
+  if (compositionFrom <= 1996) keys.push("fx_losses");
+  const share = settings.compositionUnit === "share";
+  timeChart("composition", keys.map((key) => [key, defs[key]]), (key, v) => {
+    if (!Number.isFinite(v.expenses)) return null;
+    const amount = key === "fx_losses" ? (v[key] ?? 0) : v[key];
+    return share ? pct(amount, v.expenses) : billions(amount);
+  }, share ? "% of expenses" : "NZ$bn", { stack: true, minYear: 1994 });
+  $("composition-note").textContent = split ? "NZ Superannuation is shown separately from other welfare."
+    : "Pensions are included in welfare for a consistent breakdown across the selected range.";
+}
+
+async function init() {
+  const embedded = $("dashboard-data");
+  if (embedded) {
+    data = JSON.parse(embedded.textContent);
+    const files = JSON.parse($("dashboard-files").textContent);
+    document.querySelectorAll(".downloads a").forEach((link) => {
+      const name = link.getAttribute("href");
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        download(files[name], name, "text/plain;charset=utf-8");
+      });
+    });
+  } else {
+    const response = await fetch("data.json");
+    if (!response.ok) throw new Error(`Data request returned ${response.status}`);
+    data = await response.json();
+  }
+  actualByYear = new Map(data.actual.map((row) => [row.year, row]));
+  latestFiscal = data.actual.findLast((row) => Number.isFinite(row.values.expenses));
+  for (const [id, rows] of Object.entries(data.forecasts)) {
+    if (!rows.some((row) => row.year > latestFiscal.year)) continue;
+    const [kind, year] = id.split("_");
+    const label = { befu: "Budget", prefu: "Pre-election", hyefu: "Half-year" }[kind];
+    const qualifiers = id.split("_").slice(2);
+    $("forecast").add(new Option(`${label} ${year}${qualifiers.length ? " · " + qualifiers.join(" ") : ""}`, id));
+  }
+  const latest = latestFiscal;
+  $("snapshot-date").textContent = `Year ended 30 June ${latest.year} · actuals`;
+  for (const [id, key] of [["expenses", "expenses"], ["debt", "net_core_debt"], ["tax", "tax_revenue"]]) {
+    $("stat-" + id).textContent = `NZ$${number(billions(latest.values[key]))}b`;
+    $("share-" + id).textContent = `${number(pct(latest.values[key], latest.values.gdp))}% of GDP`;
+  }
+  const baselines = data.actual.filter((row) => ["expenses", "net_core_debt", "cpi", "population", "stats_gdp"]
+    .every((key) => Number.isFinite(row.values[key]) && row.values[key] !== 0)).map((row) => row.year);
+  const defaultBaseline = baselines.includes(2018) ? 2018 : baselines[0];
+  selectYears($("baseline"), baselines, defaultBaseline);
+  selectRange();
+  $("dashboard").hidden = false;
+  for (const name of names) charts.set(name, echarts.init($(`${name}-chart`)));
+  footer("growth", ["treasury", "stats"]);
+  footer("bridge", ["treasury", "annual"]);
+  footer("size", ["treasury", "forecast"]);
+  footer("debt", ["treasury", "stats", "forecast"]);
+  footer("fiscal", ["treasury", "annual", "forecast"]);
+  footer("composition", ["treasury", "annual"]);
+  for (const id of ["start-year", "end-year", "baseline", "forecast", "bridge-unit", "debt-unit", "composition-unit"]) {
+    $(id).addEventListener("change", () => {
+      if (["start-year", "end-year", "forecast"].includes(id)) selectRange(id);
+      render();
+    });
+  }
+  $("reset").addEventListener("click", () => {
+    $("forecast").value = "";
+    $("start-year").value = defaultBaseline;
+    $("end-year").selectedIndex = $("end-year").length - 1;
+    $("baseline").value = defaultBaseline;
+    $("bridge-unit").value = "nominal";
+    $("debt-unit").value = "gdp";
+    $("composition-unit").value = "share";
+    selectRange();
+    render();
+  });
+  let timer;
+  window.addEventListener("resize", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      charts.forEach((chart) => chart.resize());
+      render();
+    }, 100);
+  });
+  render();
+  $("status").hidden = true;
+}
+
+init().catch((error) => {
+  console.error(error);
+  $("dashboard").hidden = true;
+  $("status").textContent = "The dashboard could not load. Source data is available below.";
+});

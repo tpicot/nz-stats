@@ -110,11 +110,14 @@ def historical(path, release):
             header = 3 if name == "Nominal GDP" else 4
             if str(sheet[f"{column}{header}"].value).strip() != heading:
                 raise ValueError(f"{release}: unexpected {name} column {column}")
-        for row in range(5, 60):
+        for row in range(5, sheet.max_row + 1):
             token = sheet[f"B{row}"].value
-            if token is None:
-                continue
-            year = int(str(token)[:4])
+            match = re.fullmatch(r"(\d{4})[†*^#]*", str(token).strip())
+            if not match:
+                break
+            year = int(match[1])
+            if year != 1972 + row - 5:
+                raise ValueError(f"{release}: unexpected {name} period in row {row}")
             month = 3 if year < 1990 else 6
             if sheet[f"A{row}"].value:
                 basis = str(sheet[f"A{row}"].value).strip()

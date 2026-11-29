@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore New Zealand’s public spending, debt, revenue and fiscal history using official data.">
+  <title>The Crown Ledger | New Zealand public finances</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/echarts.min.js"></script>
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="#top">The Crown Ledger</a>
+      <nav aria-label="Primary">
+        <a href="#spending">Spending</a>
+        <a href="#debt">Debt</a>
+        <a href="#fiscal">Fiscal balance</a>
+        <a href="#data">Data</a>
+      </nav>
+    </div>
+  </header>
+  <main id="top" class="wrap">
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">New Zealand’s<br>public finances</h1>
+      <p>Explore how Crown spending, debt and revenue have changed across governments, using official Treasury and Stats NZ data.</p>
+    </section>
+
+    <section class="summary" aria-label="Latest annual actuals">
+      <p id="snapshot-date" class="eyebrow">Latest annual actuals</p>
+      <dl id="headline">
+        <div><dt>Core Crown expenses</dt><dd id="stat-expenses">—</dd><dd class="detail" id="share-expenses"></dd></div>
+        <div><dt>Net core Crown debt</dt><dd id="stat-debt">—</dd><dd class="detail" id="share-debt"></dd></div>
+        <div><dt>Core Crown tax revenue</dt><dd id="stat-tax">—</dd><dd class="detail" id="share-tax"></dd></div>
+      </dl>
+    </section>
+
+    <p id="status" role="status">Loading dashboard data…</p>
+    <noscript>Enable JavaScript to explore the interactive charts. The source CSVs are available under Data and methodology.</noscript>
+
+    <div id="dashboard" hidden>
+      <section class="filters" aria-label="Dashboard filters">
+        <label>From fiscal year<select id="start-year"></select></label>
+        <label>To fiscal year<select id="end-year"></select></label>
+        <label>Forecast vintage<select id="forecast"><option value="">Actuals only</option></select></label>
+        <button type="button" id="reset">Reset</button>
+        <div class="party-key" aria-label="Government shading"><span class="labour"></span>Labour-led <span class="national"></span>National-led</div>
+      </section>
+
+      <section id="growth" class="figure">
+        <div class="figure-heading">
+          <div><h2>Growth in government</h2><p>Cumulative percentage change from the selected baseline, in nominal terms for monetary series.</p></div>
+          <label>Baseline<select id="baseline"></select></label>
+        </div>
+        <div id="growth-chart" class="chart"></div><p id="growth-note" class="note"></p>
+        <div class="figure-footer" data-figure="growth"></div>
+      </section>
+
+      <section id="spending" class="figure">
+        <div class="figure-heading">
+          <div><h2>Government expenditure bridge</h2><p>Changes in annual core Crown expenses by function, with subtotals around changes in the lead party.</p></div>
+          <label>Measure<select id="bridge-unit"><option value="nominal">NZ$ billion</option><option value="gdp">Percentage points of GDP</option></select></label>
+        </div>
+        <div id="bridge-chart" class="chart bridge"></div><p id="bridge-note" class="note"></p>
+        <p class="note">Each handover is anchored to the June observation ending on or before the transition. Bars describe changes over each interval. Policy inherited from earlier governments, economic conditions and other factors can affect spending.</p>
+        <div class="figure-footer" data-figure="bridge"></div>
+      </section>
+
+      <section id="size" class="figure">
+        <div class="figure-heading"><div><h2>Size of government</h2><p>Core Crown expenses as a share of GDP, with finance costs shown separately.</p></div></div>
+        <div id="size-chart" class="chart"></div><p class="note">Finance costs follow Treasury’s published expense classification. Forecast vintages show total expenses where a comparable finance-cost breakdown is unavailable.</p>
+        <div class="figure-footer" data-figure="size"></div>
+      </section>
+
+      <section id="debt" class="figure">
+        <div class="figure-heading">
+          <div><h2>Government indebtedness</h2><p>Annual June-end net core Crown debt under Treasury’s current definition.</p></div>
+          <label>Measure<select id="debt-unit"><option value="gdp">Share of GDP</option><option value="nominal">Nominal NZ$ billion</option><option value="real">Real NZ$ billion</option><option value="capita">NZ$ per person</option></select></label>
+        </div>
+        <div id="debt-chart" class="chart"></div><p id="debt-note" class="note"></p>
+        <div class="figure-footer" data-figure="debt"></div>
+      </section>
+
+      <section id="fiscal" class="figure">
+        <div class="figure-heading"><div><h2>Fiscal performance</h2><p>Revenue, expenses and fiscal balances as shares of GDP.</p></div></div>
+        <div id="fiscal-chart" class="chart"></div><p class="note">The operating balance covers the total Crown. The core Crown primary balance equals revenue minus expenses plus finance costs minus interest revenue. Verified inputs are available from 2018.</p>
+        <div class="figure-footer" data-figure="fiscal"></div>
+      </section>
+
+      <section id="composition" class="figure">
+        <div class="figure-heading">
+          <div><h2>Spending composition</h2><p>Published functions within annual core Crown expenses.</p></div>
+          <label>Measure<select id="composition-unit"><option value="share">Share of expenses</option><option value="nominal">NZ$ billion</option></select></label>
+        </div>
+        <div id="composition-chart" class="chart composition"></div><p id="composition-note" class="note"></p>
+        <div class="figure-footer" data-figure="composition"></div>
+      </section>
+    </div>
+
+    <section id="data" class="figure data-section">
+      <h2>Data and methodology</h2>
+      <p>Download the source observations and the definitions, release records and government dates used to build the dashboard.</p>
+      <ul class="downloads">
+        <li><a href="observations.csv" download>Observations CSV</a></li>
+        <li><a href="series.csv" download>Series definitions CSV</a></li>
+        <li><a href="releases.csv" download>Source releases CSV</a></li>
+        <li><a href="governments.csv" download>Government dates CSV</a></li>
+        <li><a href="METHODOLOGY.md">Methodology</a></li>
+        <li><a href="SOURCES.md">Source coverage</a></li>
+      </ul>
+      <details>
+        <summary>Historical comparability</summary>
+        <p>The historical fiscal year moved from March to June. The dashboard uses June-year data. Core Crown accrual spending starts in 1994, with old GAAP in 1994–96 and PBE reporting from 2005. Some earlier series were reported on a cash basis. Treasury restated specified 2019 results in 2020.</p>
+        <p>Historical fiscal ratios use Treasury’s published GDP denominator. The growth chart uses Stats NZ’s nominal GDP. Forecast ratios use the matching Treasury forecast vintage. Political shading uses the date a government takes office.</p>
+      </details>
+    </section>
+  </main>
+  <footer class="page-footer"><div class="wrap">The Crown Ledger <span>Independent reporting on New Zealand’s public finances</span></div></footer>
+</body>
+</html>

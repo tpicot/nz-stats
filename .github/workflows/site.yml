@@ -1,0 +1,100 @@
+name: Validate and publish dashboard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "37 18 * * 2"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: crown-ledger-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Check for an official Treasury historical update
+        if: github.event_name == 'schedule'
+        run: python scripts/update_historical.py
+      - name: Build and validate canonical data
+        run: |
+          python scripts/build.py
+          python -m unittest discover -s tests -v
+      - name: Verify reproducible checked-in data
+        if: github.event_name != 'schedule'
+        run: git diff --exit-code -- data/
+      - name: Build dashboard
+        run: |
+          node --check site/dashboard.js
+          python scripts/build_site.py --standalone offline/the-crown-ledger.html
+      - name: Verify browser initialization on desktop and mobile
+        run: |
+          python -m http.server 8088 --bind 127.0.0.1 --directory dist &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --fail --retry 5 --retry-connrefused --silent http://127.0.0.1:8088/data.json >/dev/null
+          for viewport in 1280,900 390,844; do
+            google-chrome --headless --disable-dev-shm-usage --no-sandbox --virtual-time-budget=8000 \
+              --window-size="$viewport" --dump-dom http://127.0.0.1:8088/ > smoke.html
+            test "$(grep -o '<canvas' smoke.html | wc -l)" -ge 6
+            grep -q 'id="status" role="status" hidden' smoke.html
+          done
+      - name: Verify offline dashboard in the browser
+        run: |
+          google-chrome --headless --disable-dev-shm-usage --no-sandbox --virtual-time-budget=8000 \
+            --dump-dom "file://$PWD/offline/the-crown-ledger.html" > offline-smoke.html
+          test "$(grep -o '<canvas' offline-smoke.html | wc -l)" -ge 6
+          grep -q 'id="status" role="status" hidden' offline-smoke.html
+      - name: Save validated data update
+        if: github.event_name == 'schedule'
+        run: |
+          git add data/
+          if ! git diff --cached --quiet; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Update Treasury historical fiscal indicators"
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crown-ledger-offline
+          path: offline/the-crown-ledger.html
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with:
+          path: dist
+      - name: Report build failure
+        if: failure()
+        run: echo "::error::Validation or build failed. This run did not deploy the dashboard."
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Report deployment failure
+        if: failure()
+        run: echo "::error::Check Settings → Pages and select GitHub Actions as the source. The validated offline website is available in this run's artifacts."
