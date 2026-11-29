@@ -1,0 +1,47 @@
+series_id,period_end,value,release_id,source_locator,months
+nz_superannuation,2025-06-30,23191,annual_2026,printed p. 68/nz_superannuation,12
+interest_revenue,2025-06-30,4189,annual_2026,printed p. 41/interest_revenue,12
+finance_costs,2025-06-30,8862,annual_2026,printed p. 156/finance_costs,12
+gross_debt,2025-06-30,203688,annual_2026,printed p. 167/gross_debt,
+nz_superannuation,2026-06-30,24721,annual_2026,printed p. 68/nz_superannuation,12
+interest_revenue,2026-06-30,3519,annual_2026,printed p. 41/interest_revenue,12
+finance_costs,2026-06-30,9057,annual_2026,printed p. 156/finance_costs,12
+gross_debt,2026-06-30,227448,annual_2026,printed p. 167/gross_debt,
+tax_revenue,2026-09-30,31541,interim_sep_2026,printed p. 2/tax_revenue,3
+revenue,2026-09-30,35052,interim_sep_2026,printed p. 2/revenue,3
+expenses,2026-09-30,37413,interim_sep_2026,printed p. 2/expenses,3
+net_core_debt,2026-09-30,193176,interim_sep_2026,printed p. 2/net_core_debt,
+gross_debt,2026-09-30,238084,interim_sep_2026,printed p. 2/gross_debt,
+obegalx,2026-09-30,-2824,interim_sep_2026,printed p. 2/obegalx,3
+obegal,2026-09-30,-3049,interim_sep_2026,printed p. 2/obegal,3
+operating_balance,2026-09-30,906,interim_sep_2026,printed p. 2/operating_balance,3
+nz_superannuation,2026-09-30,6521,interim_sep_2026,printed p. 20/nz_superannuation,3
+health,2026-09-30,8431,interim_sep_2026,printed p. 26/health,3
+education,2026-09-30,5688,interim_sep_2026,printed p. 26/education,3
+administration,2026-09-30,1364,interim_sep_2026,printed p. 26/administration,3
+law_order,2026-09-30,1859,interim_sep_2026,printed p. 26/law_order,3
+defence,2026-09-30,888,interim_sep_2026,printed p. 26/defence,3
+transport,2026-09-30,873,interim_sep_2026,printed p. 26/transport,3
+economic_services,2026-09-30,860,interim_sep_2026,printed p. 26/economic_services,3
+finance_costs,2026-09-30,2436,interim_sep_2026,printed p. 26/finance_costs,3
+welfare_excl_gsf,2025-06-30,47503,annual_2026,printed p. 156/Social security and welfare,12
+welfare_excl_gsf,2026-06-30,50388,annual_2026,printed p. 156/Social security and welfare,12
+welfare_excl_gsf,2026-09-30,13289,interim_sep_2026,printed p. 26/Social security and welfare,3
+gsf_pensions,2025-06-30,65,annual_2026,printed p. 156/GSF pension expenses,12
+gsf_pensions,2026-06-30,61,annual_2026,printed p. 156/GSF pension expenses,12
+gsf_pensions,2026-09-30,12,interim_sep_2026,printed p. 26/GSF pension expenses,3
+heritage,2025-06-30,1457,annual_2026,"printed p. 156/Heritage, culture and recreation",12
+heritage,2026-06-30,1439,annual_2026,"printed p. 156/Heritage, culture and recreation",12
+heritage,2026-09-30,390,interim_sep_2026,"printed p. 26/Heritage, culture and recreation",3
+primary_services,2025-06-30,996,annual_2026,printed p. 156/Primary services,12
+primary_services,2026-06-30,1030,annual_2026,printed p. 156/Primary services,12
+primary_services,2026-09-30,246,interim_sep_2026,printed p. 26/Primary services,3
+housing,2025-06-30,2150,annual_2026,printed p. 156/Housing and community development,12
+housing,2026-06-30,1958,annual_2026,printed p. 156/Housing and community development,12
+housing,2026-09-30,459,interim_sep_2026,printed p. 26/Housing and community development,3
+environment,2025-06-30,2410,annual_2026,printed p. 156/Environmental protection,12
+environment,2026-06-30,2509,annual_2026,printed p. 156/Environmental protection,12
+environment,2026-09-30,600,interim_sep_2026,printed p. 26/Environmental protection,3
+other_expenses,2025-06-30,127,annual_2026,printed p. 156/Other expenses in detailed functional schedule,12
+other_expenses,2026-06-30,189,annual_2026,printed p. 156/Other expenses in detailed functional schedule,12
+other_expenses,2026-09-30,18,interim_sep_2026,printed p. 26/Other expenses in detailed functional schedule,3

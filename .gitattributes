@@ -1,0 +1,3 @@
+# Archived source files must retain their original bytes.
+/data/raw/** binary
+*.csv text eol=lf

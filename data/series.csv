@@ -1,0 +1,41 @@
+series_id,title,units,frequency,scope,measure_type
+administration,Core Government Services,NZD million,annual or fiscal year-to-date,core Crown,flow
+borrowings,Total Crown Borrowings,NZD million,annual,total Crown,stock
+cash_balance,Adjusted Financial Balance,NZD million,annual,historical cash accounts,flow
+cash_expenditure,Financial Net Expenditure,NZD million,annual,historical cash accounts,flow
+cash_receipts,Cash Receipts,NZD million,annual,historical cash accounts,flow
+cpi,All-groups consumers price index (CPIQ.SE9A),index points,quarterly,NZ households,index
+defence,Defence,NZD million,annual or fiscal year-to-date,core Crown,flow
+economic_services,Economic and Industrial Services,NZD million,annual or fiscal year-to-date,core Crown,flow
+education,Education,NZD million,annual or fiscal year-to-date,core Crown,flow
+expenses,Core Crown Expenses,NZD million,annual or fiscal year-to-date,core Crown,flow
+finance_costs,Finance costs,NZD million,annual or fiscal year-to-date,core Crown,flow
+former_net_core_debt,(Former) Core Crown Net Debt,NZD million,annual,core Crown,stock
+fx_losses,Net foreign exchange gains(-)/losses,NZD million,annual,core Crown,flow
+gdp,Nominal GDP,NZD million,annual,NZ economy,flow
+gross_debt,Gross debt,NZD million,annual or fiscal year-to-date,core Crown,stock
+health,Health,NZD million,annual or fiscal year-to-date,core Crown,flow
+interest_revenue,Core Crown interest revenue excluding dividends,NZD million,annual,core Crown,flow
+law_order,Law and order,NZD million,annual or fiscal year-to-date,core Crown,flow
+net_core_debt,Core Crown Net Debt,NZD million,annual or fiscal year-to-date,core Crown,stock
+net_debt,Net Debt,NZD million,annual,Treasury consolidated net debt measure,stock
+nz_superannuation,New Zealand Superannuation benefit expense (subset of welfare),NZD million,annual or fiscal year-to-date,total Crown social assistance note,flow
+obegal,Total Crown OBEGAL,NZD million,annual or fiscal year-to-date,total Crown,flow
+obegalx,Total Crown OBEGALx,NZD million,annual or fiscal year-to-date,total Crown,flow
+operating_balance,Total Crown Operating Balance,NZD million,annual or fiscal year-to-date,total Crown,flow
+other_functions,"Heritage, culture and recreation; Primary Services, Housing and community development, Environmental protection, Other",NZD million,annual or fiscal year-to-date,core Crown,flow
+population,Estimated resident population,people,quarterly,NZ usually resident population,stock
+revenue,Core Crown Revenue,NZD million,annual or fiscal year-to-date,core Crown,flow
+sovereign_debt,Gross Sovereign-issued Debt,NZD million,annual,core Crown,stock
+tax_revenue,Core Crown Tax Revenue,NZD million,annual or fiscal year-to-date,core Crown,flow
+total_expenses,Total Crown Expenses,NZD million,annual,total Crown,flow
+total_revenue,Total Crown Revenue,NZD million,annual,total Crown,flow
+transport,Transport and communications,NZD million,annual or fiscal year-to-date,core Crown,flow
+welfare,"Social security and welfare, GSF",NZD million,annual or fiscal year-to-date,core Crown,flow
+welfare_excl_gsf,Social security and welfare,NZD million,annual or fiscal year-to-date,core Crown,flow
+gsf_pensions,GSF pension expenses,NZD million,annual or fiscal year-to-date,core Crown,flow
+heritage,"Heritage, culture and recreation",NZD million,annual or fiscal year-to-date,core Crown,flow
+primary_services,Primary services,NZD million,annual or fiscal year-to-date,core Crown,flow
+housing,Housing and community development,NZD million,annual or fiscal year-to-date,core Crown,flow
+environment,Environmental protection,NZD million,annual or fiscal year-to-date,core Crown,flow
+other_expenses,Other expenses in detailed functional schedule,NZD million,annual or fiscal year-to-date,core Crown,flow
