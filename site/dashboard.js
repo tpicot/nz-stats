@@ -263,7 +263,13 @@ function bridge() {
     add(`June ${to} ${i === filled.length - 1 ? "total" : "subtotal"}`, from, to, "", 0, total, true);
   }
   const mode = settings.bridgeUnit === "gdp" ? "Percentage-point changes in share of GDP." : "Changes in nominal NZ dollars.";
-  $("bridge-note").textContent = `${mode} ${split ? "NZ Superannuation is shown separately." : "Pensions are included in welfare where separate verified figures are unavailable."}`;
+  const drivers = functions.map((key) => [key, value(last, key) - value(first, key)])
+    .filter(([, change]) => change > 0.005).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const leading = drivers.map(([key, change]) => `${defs[key]} (+${number(change, 2)} ${unit})`);
+  const takeaway = leading.length
+    ? `From June ${first.year} to June ${last.year}, the largest increases were in ${new Intl.ListFormat("en-NZ").format(leading)}. `
+    : "";
+  $("bridge-note").textContent = `${takeaway}${mode} ${split ? "NZ Superannuation is shown separately." : "Pensions are included in welfare where separate verified figures are unavailable."}`;
   exportsByFigure.set(id, [headers, ...bars.map((b) =>
     [b.label, b.from, b.to, b.party, b.start, b.end, b.end - b.start, unit])]);
   const element = $("bridge-chart");
@@ -300,13 +306,31 @@ function bridge() {
   }, true);
 }
 
+function renderSpending() {
+  const view = $("spending-view").value;
+  $("spending-baseline-control").hidden = view !== "comparison";
+  if (view === "comparison") {
+    const baseline = actualByYear.get(settings.baseline).values;
+    const growthKeys = ["expenses", "net_core_debt", "cpi", "population", "stats_gdp"];
+    timeChart("growth", growthKeys.map((key) => [key, defs[key]]), (key, value, year) =>
+      year < settings.baseline || !Number.isFinite(value[key]) ? null : 100 * (value[key] / baseline[key] - 1), "%", { minYear: settings.baseline });
+    $("growth-note").textContent = `Baseline June ${settings.baseline}. Growth is shown from the baseline onward. The series use June actuals.`;
+    return;
+  }
+  const modes = {
+    real: ["NZ$ per person", (v) => v.real_spending_per_person,
+      `In year-to-June ${data.spending_base_year} dollars using the average all-groups CPI over each fiscal year and the population at 30 June. CPI measures household prices. It does not measure the cost of delivering government services.`],
+    nominal: ["NZ$bn", (v) => billions(v.expenses), "Published annual core Crown expenses in nominal dollars."],
+    gdp: ["% of GDP", (v) => pct(v.expenses, v.gdp), "Annual core Crown expenses divided by Treasury’s matching nominal GDP."],
+  };
+  const [unit, value, note] = modes[view];
+  timeChart("growth", [["expenses", defs.expenses]], (_, v) => value(v), unit, { digits: view === "real" ? 0 : 1 });
+  $("growth-note").textContent = note;
+}
+
 function render() {
   settings = selected();
-  const baseline = actualByYear.get(settings.baseline).values;
-  const growthKeys = ["expenses", "net_core_debt", "cpi", "population", "stats_gdp"];
-  timeChart("growth", growthKeys.map((key) => [key, defs[key]]), (key, value, year) =>
-    year < settings.baseline || !Number.isFinite(value[key]) ? null : 100 * (value[key] / baseline[key] - 1), "%", { minYear: settings.baseline });
-  $("growth-note").textContent = `Baseline June ${settings.baseline}. Growth is shown from the baseline onward. The series use June actuals.`;
+  renderSpending();
   bridge();
   timeChart("size", [
     ["expenses", "Total core Crown expenses"], ["non_interest", "Expenses excluding finance costs"], ["finance_costs", "Finance costs"],
@@ -421,7 +445,13 @@ function renderTakeaways(baselineYear) {
   const toShare = pct(to.expenses, to.gdp);
   const share = Number.isFinite(fromShare) && Number.isFinite(toShare)
     ? ` Spending went from ${number(fromShare)}% to ${number(toShare)}% of GDP.` : "";
-  $("spending-takeaway").textContent = `Core Crown spending ${direction}${change ? ` by ${number(Math.abs(change))}%` : ""} in nominal dollars, from NZ$${number(billions(from.expenses))} billion in the year to June ${baselineYear} to NZ$${number(billions(to.expenses))} billion in ${latestFiscal.year}.${share}`;
+  const latestReal = actualByYear.get(data.spending_base_year);
+  const realChange = latestReal && from.real_spending_per_person > 0
+    ? 100 * (latestReal.values.real_spending_per_person / from.real_spending_per_person - 1) : null;
+  const realDirection = realChange > 0 ? "rose" : realChange < 0 ? "fell" : "held steady";
+  const realSummary = realChange == null ? "" : `After inflation and population growth, spending per person ${realDirection}${realChange ? ` by ${number(Math.abs(realChange))}%` : ""} from the year to June ${baselineYear} to ${latestReal.year}.`;
+  const nominal = `Core Crown spending ${direction}${change ? ` by ${number(Math.abs(change))}%` : ""} in nominal dollars from the year to June ${baselineYear} to ${latestFiscal.year}.`;
+  $("spending-takeaway").textContent = [realSummary, nominal + share].filter(Boolean).join(" ");
 }
 
 async function init() {
@@ -476,7 +506,7 @@ async function init() {
   for (const id of ["population-change", "population-profile"]) {
     $(id).addEventListener("change", renderDemographics);
   }
-  for (const id of ["start-year", "end-year", "baseline", "forecast", "bridge-unit", "debt-unit", "composition-unit"]) {
+  for (const id of ["start-year", "end-year", "baseline", "spending-view", "forecast", "bridge-unit", "debt-unit", "composition-unit"]) {
     $(id).addEventListener("change", () => {
       if (["start-year", "end-year", "forecast"].includes(id)) selectRange(id);
       render();
@@ -487,6 +517,7 @@ async function init() {
     $("start-year").value = defaultBaseline;
     $("end-year").selectedIndex = $("end-year").length - 1;
     $("baseline").value = defaultBaseline;
+    $("spending-view").value = "real";
     $("bridge-unit").value = "nominal";
     $("debt-unit").value = "gdp";
     $("composition-unit").value = "share";

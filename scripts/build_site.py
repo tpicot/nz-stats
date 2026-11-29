@@ -31,8 +31,13 @@ def snapshot():
     historical = max((key for key in releases if key.startswith("hfi_")), key=vintage_order)
     forecasts = sorted((key for key in releases if key.startswith(FORECAST_PREFIXES)), key=vintage_order)
     values = {}
+    cpi = {}
     for row in observations:
         end = row["period_end"]
+        if row["series_id"] == "cpi" and row["status"] == "actual":
+            previous = cpi.get(end)
+            if not previous or vintage_order(row["release_id"]) > vintage_order(previous["release_id"]):
+                cpi[end] = row
         if not end.endswith("-06-30"):
             continue
         key, series, status = row["release_id"], row["series_id"], row["status"]
@@ -70,6 +75,28 @@ def snapshot():
                 raise ValueError(f"NZ Superannuation exceeds welfare in {annual['year']}")
             value["welfare_other"] = value["welfare"] - pension
 
+    spending_inputs = {}
+    for year, annual in groups["actual"].items():
+        values_for_year = annual["values"]
+        if "expenses" not in values_for_year or values_for_year.get("population", 0) <= 0:
+            continue
+        quarter_ends = (f"{year - 1}-09-30", f"{year - 1}-12-31", f"{year}-03-31", f"{year}-06-30")
+        if any(end not in cpi for end in quarter_ends):
+            continue
+        average = sum(Decimal(cpi[end]["value"]) for end in quarter_ends) / 4
+        if average <= 0:
+            continue
+        spending_inputs[year] = average
+        annual["spending_cpi_sources"] = [[cpi[end]["release_id"], cpi[end]["source_locator"]]
+                                         for end in quarter_ends]
+
+    spending_base_year = max(spending_inputs, default=None)
+    if spending_base_year is not None:
+        base_cpi = spending_inputs[spending_base_year]
+        for year, average in spending_inputs.items():
+            value = groups["actual"][year]["values"]
+            value["real_spending_per_person"] = value["expenses"] * 1_000_000 * base_cpi / average / value["population"]
+
     demographic_series = {"population", *(row[0] for row in DEMOGRAPHIC_ROWS.values())}
     demographics = {}
     for row in observations:
@@ -93,7 +120,9 @@ def snapshot():
 
     used = {ref[0] for group in groups.values() for row in group.values() for ref in row["sources"].values()}
     used.update(ref[0] for row in demographic_data for ref in row["sources"].values())
+    used.update(ref[0] for row in groups["actual"].values() for ref in row.get("spending_cpi_sources", []))
     return {
+        "spending_base_year": spending_base_year,
         "demographics": demographic_data,
         "actual": list(groups["actual"].values()),
         "forecasts": {key: list(groups[key].values()) for key in forecasts},

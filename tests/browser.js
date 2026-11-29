@@ -23,6 +23,13 @@ const timer = setInterval(() => {
     const spendingTakeaway = document.getElementById("spending-takeaway").textContent;
     assert(spendingTakeaway.includes("nominal dollars") && spendingTakeaway.includes("of GDP"),
       "Spending takeaway should distinguish nominal amounts from GDP shares");
+    const realSpending = exportsByFigure.get("growth").at(-1);
+    assert(realSpending[4] === "NZ$ per person" && realSpending[3] > 0, "Real spending should be the default view");
+    choose("spending-view", "nominal");
+    assert(exportsByFigure.get("growth").at(-1)[4] === "NZ$bn", "Nominal spending did not render");
+    choose("spending-view", "gdp");
+    assert(exportsByFigure.get("growth").at(-1)[4] === "% of GDP", "GDP share did not render");
+    choose("spending-view", "comparison");
     const growthBase = exportsByFigure.get("growth").slice(1).filter(([year]) => year === 2018);
     assert(growthBase.length === 5 && growthBase.every((row) => row[3] === 0), "Baseline does not rebase all five series");
     assert(charts.get("growth").getOption().series[0].markArea.data

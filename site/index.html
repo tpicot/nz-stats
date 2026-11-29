@@ -89,8 +89,12 @@
 
         <section id="growth" class="figure">
           <div class="figure-heading">
-            <div><h3>Spending growth in context</h3><p>Cumulative percentage change from the selected baseline, in nominal terms for monetary series.</p></div>
-            <label>Baseline<select id="baseline"></select></label>
+            <div><h3>Has government spending outgrown New Zealand?</h3>
+              <p>Compare core Crown spending in real dollars per person, in nominal dollars, or as a share of the economy.</p></div>
+            <div class="chart-controls">
+              <label>Measure<select id="spending-view"><option value="real">Real NZ$ per person</option><option value="nominal">Nominal NZ$ billion</option><option value="gdp">Share of GDP</option><option value="comparison">Growth comparison</option></select></label>
+              <label id="spending-baseline-control" hidden>Baseline<select id="baseline"></select></label>
+            </div>
           </div>
           <div id="growth-chart" class="chart"></div><p id="growth-note" class="note"></p>
           <div class="figure-footer" data-figure="growth"></div>

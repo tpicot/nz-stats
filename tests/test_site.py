@@ -36,6 +36,25 @@ class DashboardTest(unittest.TestCase):
                 self.assertNotIn("population", row["values"])
                 self.assertNotIn("primary", row["values"])
 
+    def test_real_spending_matches_complete_fiscal_years(self):
+        from build_site import rows
+
+        cpi = {row["period_end"]: Decimal(row["value"]) for row in rows("observations.csv")
+               if row["series_id"] == "cpi"}
+        def index(year):
+            return sum(cpi[period] for period in (
+                f"{year-1}-09-30", f"{year-1}-12-31", f"{year}-03-31", f"{year}-06-30",
+            )) / 4
+
+        base = self.data["spending_base_year"]
+        for year in (2018, base):
+            row = self.actual[year]
+            value = row["values"]
+            expected = value["expenses"] * 1_000_000 * index(base) / index(year) / value["population"]
+            self.assertEqual(value["real_spending_per_person"], expected)
+            self.assertEqual(len(row["spending_cpi_sources"]), 4)
+        self.assertNotIn("real_spending_per_person", self.actual[1992]["values"])
+
     def test_demographics_retain_original_periods_and_sources(self):
         from build_site import rows
 

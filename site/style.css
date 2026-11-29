@@ -142,3 +142,9 @@ summary { cursor: pointer; font-weight: 650; }
   .chapter-heading { padding: .85rem .95rem; }
   .chart-grid .chart { height: 340px; }
 }
+
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+}
