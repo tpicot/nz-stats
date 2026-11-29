@@ -79,3 +79,13 @@ summary { cursor: pointer; font-weight: 650; }
   .composition { height: 400px; }
   .page-footer span { display: block; margin: .3rem 0 0; }
 }
+
+.demographic-panel { margin-top: 1.5rem; }
+.demographic-panel + .demographic-panel { margin-top: 2rem; }
+.demographic-panel h3 {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 1.15rem;
+}
+.demographic-panel .chart { height: 310px; }

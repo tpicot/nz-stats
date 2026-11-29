@@ -14,7 +14,7 @@ const timer = setInterval(() => {
     select.dispatchEvent(new Event("change"));
   }
   try {
-    assert(charts.size === 6, "Expected six charts");
+    assert(charts.size === 9, "Expected nine charts");
     assert(window.innerWidth + 1 >= document.documentElement.scrollWidth, "Page overflows its viewport");
     const growthBase = exportsByFigure.get("growth").slice(1).filter(([year]) => year === 2018);
     assert(growthBase.length === 5 && growthBase.every((row) => row[3] === 0), "Baseline does not rebase all five series");
@@ -51,6 +51,17 @@ const timer = setInterval(() => {
     document.getElementById("reset").click();
     assert(document.getElementById("baseline").value === "2018", "Reset did not restore the baseline");
     assert(charts.get("growth").getDataURL({ type: "png" }).startsWith("data:image/png"), "PNG export failed");
+    assert(exportsByFigure.get("population").at(-1)[0] === data.demographics.at(-1).period,
+      "Population chart omits the latest quarter");
+    choose("population-change", "migration");
+    const migration = exportsByFigure.get("population-change").slice(1);
+    assert(migration.some(([period, title]) => period === "2000-12-31" && title.startsWith("Intentions")),
+      "Migration omits the pre-2001 basis");
+    assert(migration.some(([period, title]) => period === "2001-12-31" && title.startsWith("Outcomes")),
+      "Migration omits the post-2000 basis");
+    choose("population-profile", "fertility_rate");
+    assert(exportsByFigure.get("population-profile").at(-1)[3] === "births per woman",
+      "Fertility control did not switch series");
     document.body.dataset.smoke = "passed";
   } catch (error) {
     document.body.dataset.smoke = "failed";

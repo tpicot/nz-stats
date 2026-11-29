@@ -36,6 +36,21 @@ class DashboardTest(unittest.TestCase):
                 self.assertNotIn("population", row["values"])
                 self.assertNotIn("primary", row["values"])
 
+    def test_demographics_retain_original_periods_and_sources(self):
+        from build_site import rows
+
+        by_date = {row["period"]: row for row in self.data["demographics"]}
+        self.assertEqual(len([row for row in by_date.values() if "median_age" in row["values"]]), 35)
+        december = by_date["2025-12-31"]
+        self.assertEqual(december["values"]["median_age"], Decimal("38.4"))
+        self.assertEqual(december["values"]["fertility_rate"], Decimal("1.55"))
+        self.assertEqual(december["sources"]["live_births"][0], "stats_demographics_2025")
+        self.assertEqual(by_date["2026-09-30"]["values"]["population"], 5372400)
+        migration = {row["period_end"]: row["basis"] for row in rows("observations.csv")
+                     if row["series_id"] == "net_migration"}
+        self.assertEqual(migration["2000-12-31"], "Intentions-based")
+        self.assertEqual(migration["2001-12-31"], "Outcomes-based")
+
     def test_historical_workbook_discovery_uses_treasury_source(self):
         links = Links()
         path = "/sites/default/files/2026-11/fiscaltimeseries1972-2026-year-end26.xlsx"

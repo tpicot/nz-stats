@@ -24,3 +24,8 @@ Use the latest vetted historical fiscal release for annual Treasury actuals. Ret
 ## Government periods
 
 Government intervals are inclusive at the start and exclusive at the end. Use dates from Parliament's tenure and composition table, supplemented by the National Library record for acting prime minister Hugh Watt. A blank end date means open at retrieval. The table follows Parliament's tenure/composition boundaries. Some older elections with unchanged leadership and composition do not create a separate interval. Line-chart shading uses exact political boundaries. The bridge anchors each change in lead party to the June observation ending on or before the transition. Bar colours identify the lead party associated with each comparison interval. A midyear handover creates a mixed-government fiscal year. Spending changes describe outcomes during an interval and do not measure the government's discretionary contribution.
+
+
+## Population and demographics
+
+The population chart uses quarterly estimated resident population. The demographic profiles use calendar years. Median age is measured at 31 December. Fertility is an annual rate in births per woman. Stats NZ rounds registered births, deaths and natural increase to protect confidentiality, so the published natural increase can differ from subtracting the displayed counts. The migration chart shows the series separately at the 2001 switch from intentions to outcomes-based estimates. Recent population and migration estimates can be revised.

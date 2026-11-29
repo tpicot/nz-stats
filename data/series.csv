@@ -39,3 +39,9 @@ primary_services,Primary services,NZD million,annual or fiscal year-to-date,core
 housing,Housing and community development,NZD million,annual or fiscal year-to-date,core Crown,flow
 environment,Environmental protection,NZD million,annual or fiscal year-to-date,core Crown,flow
 other_expenses,Other expenses in detailed functional schedule,NZD million,annual or fiscal year-to-date,core Crown,flow
+median_age,Median age of estimated resident population,years,annual,New Zealand,snapshot
+live_births,Registered live births to New Zealand residents,people,annual,New Zealand,flow
+registered_deaths,Registered deaths of New Zealand residents,people,annual,New Zealand,flow
+natural_increase,Published natural increase from registered births and deaths,people,annual,New Zealand,flow
+net_migration,Net international migration,people,annual,New Zealand,flow
+fertility_rate,Total fertility rate,births per woman,annual,New Zealand,rate

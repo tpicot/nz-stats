@@ -45,7 +45,7 @@ class DataTest(unittest.TestCase):
                 self.assertGreater(value, 0)
             if sid == "population":
                 self.assertEqual(value, value.to_integral_value())
-            if self.series[sid]["measure_type"] in {"stock", "index"}:
+            if self.series[sid]["measure_type"] in {"stock", "index", "snapshot"}:
                 self.assertEqual(row["period_start"], "")
             elif row["period_start"]:
                 start = date.fromisoformat(row["period_start"])

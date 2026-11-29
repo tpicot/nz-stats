@@ -26,10 +26,13 @@ const defs = {
 const sources = {
   treasury: ["NZ Treasury historical indicators", "https://www.treasury.govt.nz/publications/information-release/data-fiscal-time-series-historical-fiscal-indicators"],
   stats: ["Stats NZ", "https://www.stats.govt.nz/"],
+  population: ["Stats NZ population estimates", "https://www.stats.govt.nz/topics/population/"],
+  demographics: ["Stats NZ population summary workbook", "https://www.stats.govt.nz/assets/Topics/Population/Summary-figures-for-the-NZ-population-1991-2025-update.xlsx"],
   annual: ["Treasury annual statements", "https://www.treasury.govt.nz/publications/financial-statements-government/year-end-financial-statements"],
   forecast: ["Treasury forecast vintages", "https://www.treasury.govt.nz/publications/budgets/forecasts"],
 };
-const names = ["growth", "bridge", "size", "debt", "fiscal", "composition"];
+const names = ["growth", "bridge", "size", "debt", "fiscal", "composition",
+  "population", "population-change", "population-profile"];
 const charts = new Map();
 const exportsByFigure = new Map();
 const compact = () => window.innerWidth <= 650;
@@ -337,6 +340,67 @@ function render() {
     : "Pensions are included in welfare for a consistent breakdown across the selected range.";
 }
 
+function demographicChart(id, metrics, unit, digits = 0) {
+  const exports = [["period_end", "series", "value", "unit", "source_release"]];
+  const series = metrics.map(([key, title, accepts], index) => {
+    const points = [];
+    for (const row of data.demographics) {
+      const value = row.values[key];
+      if (!Number.isFinite(value) || (accepts && !accepts(row.period))) continue;
+      points.push([Date.parse(row.period), value]);
+      exports.push([row.period, title, value, unit, row.sources[key][0]]);
+    }
+    return baseLine(title, palette[index], points);
+  });
+  exportsByFigure.set(id, exports);
+  charts.get(id).setOption({
+    animation: false, useUTC: true, backgroundColor: "#fff", aria: { enabled: true },
+    grid: { left: 12, right: 20, top: 28, bottom: series.length > 1 ? 50 : 24, containLabel: true },
+    legend: { show: series.length > 1, type: "scroll", bottom: 4 },
+    tooltip: {
+      trigger: "axis", confine: true,
+      formatter(items) {
+        const date = new Date(items[0].axisValue);
+        const period = new Intl.DateTimeFormat("en-NZ", {
+          dateStyle: "medium", timeZone: "UTC",
+        }).format(date);
+        return [`<strong>${period}</strong>`, ...items.map((item) =>
+          `${item.marker}${item.seriesName} &nbsp; <strong>${number(item.value[1], digits)} ${unit}</strong>`)].join("<br>");
+      },
+    },
+    xAxis: { type: "time", axisLabel: { hideOverlap: true }, axisPointer: { snap: true } },
+    yAxis: { type: "value", name: unit, scale: id !== "population-change",
+      nameTextStyle: { align: "left", color: "#526563" }, splitLine: { lineStyle: { color: "#dce5e2" } } },
+    series,
+  }, true);
+}
+
+function renderDemographics() {
+  const latest = data.demographics.findLast((row) => Number.isFinite(row.values.population));
+  const date = new Intl.DateTimeFormat("en-NZ", { dateStyle: "long", timeZone: "UTC" })
+    .format(new Date(latest.period));
+  $("population-latest").textContent = `${number(latest.values.population, 0)} people at ${date}. Quarterly estimates may be revised.`;
+  demographicChart("population", [["population", "Estimated resident population"]], "people");
+  const migration = $("population-change").value === "migration";
+  demographicChart("population-change", migration ? [
+    ["net_migration", "Intentions-based estimates", (period) => period < "2001-01-01"],
+    ["net_migration", "Outcomes-based estimates", (period) => period >= "2001-01-01"],
+  ] : [
+    ["live_births", "Registered live births"],
+    ["registered_deaths", "Registered deaths"],
+    ["natural_increase", "Natural increase"],
+  ], "people");
+  $("population-change-note").textContent = migration
+    ? "Calendar-year estimates. Stats NZ changed from an intentions-based to an outcomes-based measure in 2001. Recent estimates are provisional."
+    : "Calendar-year registrations. Stats NZ applies confidentiality rounding to these series.";
+  const fertility = $("population-profile").value === "fertility_rate";
+  demographicChart("population-profile", fertility ? [["fertility_rate", "Total fertility rate"]]
+    : [["median_age", "Median age"]], fertility ? "births per woman" : "years", fertility ? 2 : 1);
+  $("population-profile-note").textContent = fertility
+    ? "The average number of births per woman implied by the age-specific fertility rates for each calendar year."
+    : "Half the estimated resident population at 31 December is younger than the median age.";
+}
+
 async function init() {
   const embedded = $("dashboard-data");
   if (embedded) {
@@ -382,6 +446,12 @@ async function init() {
   footer("debt", ["treasury", "stats", "forecast"]);
   footer("fiscal", ["treasury", "annual", "forecast"]);
   footer("composition", ["treasury", "annual"]);
+  footer("population", ["population"]);
+  footer("population-change", ["demographics"]);
+  footer("population-profile", ["demographics"]);
+  for (const id of ["population-change", "population-profile"]) {
+    $(id).addEventListener("change", renderDemographics);
+  }
   for (const id of ["start-year", "end-year", "baseline", "forecast", "bridge-unit", "debt-unit", "composition-unit"]) {
     $(id).addEventListener("change", () => {
       if (["start-year", "end-year", "forecast"].includes(id)) selectRange(id);
@@ -408,6 +478,7 @@ async function init() {
     }, 100);
   });
   render();
+  renderDemographics();
   $("status").hidden = true;
 }
 

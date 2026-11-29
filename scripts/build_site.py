@@ -7,7 +7,7 @@ import shutil
 from decimal import Decimal
 from pathlib import Path
 
-from build import DATA, FUNCTIONS
+from build import DATA, DEMOGRAPHIC_ROWS, FUNCTIONS
 
 ROOT = DATA.parent
 FISCAL = ("expenses", "revenue", "finance_costs", "net_core_debt", "gross_debt",
@@ -70,8 +70,31 @@ def snapshot():
                 raise ValueError(f"NZ Superannuation exceeds welfare in {annual['year']}")
             value["welfare_other"] = value["welfare"] - pension
 
+    demographic_series = {"population", *(row[0] for row in DEMOGRAPHIC_ROWS.values())}
+    demographics = {}
+    for row in observations:
+        sid = row["series_id"]
+        if sid not in demographic_series or row["status"] != "actual":
+            continue
+        period = row["period_end"]
+        values_by_series = demographics.setdefault(period, {})
+        previous = values_by_series.get(sid)
+        if previous and vintage_order(previous["release_id"]) >= vintage_order(row["release_id"]):
+            continue
+        values_by_series[sid] = row
+
+    demographic_data = []
+    for period, group in sorted(demographics.items()):
+        demographic_data.append({
+            "period": period,
+            "values": {sid: Decimal(row["value"]) for sid, row in group.items()},
+            "sources": {sid: [row["release_id"], row["source_locator"]] for sid, row in group.items()},
+        })
+
     used = {ref[0] for group in groups.values() for row in group.values() for ref in row["sources"].values()}
+    used.update(ref[0] for row in demographic_data for ref in row["sources"].values())
     return {
+        "demographics": demographic_data,
         "actual": list(groups["actual"].values()),
         "forecasts": {key: list(groups[key].values()) for key in forecasts},
         "governments": rows("governments.csv"),

@@ -203,6 +203,34 @@ def population(path, release):
                      f"GraphCsvData/{label}")
 
 
+DEMOGRAPHIC_ROWS = {
+    10: ("median_age", "Median age (years)", None),
+    13: ("live_births", "Live births(2)(3)", 12),
+    14: ("registered_deaths", "Deaths(3)(4)", 12),
+    16: ("natural_increase", "Natural increase (births minus deaths)(3)", 12),
+    20: ("net_migration", "Net migration", 12),
+    26: ("fertility_rate", "Total fertility rate (births per woman)(8)", 12),
+}
+
+
+def demographics(path, release):
+    sheet = load_workbook(path, data_only=True)["Table 1"]
+    if sheet["A4"].value != "Year ended 31 December":
+        raise ValueError(f"{release}: unexpected demographic reporting period")
+    for row, (series, heading, months) in DEMOGRAPHIC_ROWS.items():
+        if sheet.cell(row, 1).value != heading:
+            raise ValueError(f"{release}: unexpected demographic row {row}")
+        for cell in sheet[row][1:]:
+            year = sheet.cell(4, cell.column).value
+            if not isinstance(year, int) or cell.value in (None, ".."):
+                continue
+            basis = ""
+            if series == "net_migration":
+                basis = "Intentions-based" if year <= 2000 else "Outcomes-based"
+            yield record(series, date(year, 12, 31), cell.value, release,
+                         f"Table 1!{cell.coordinate}", months=months, basis=basis)
+
+
 def annual(path, release):
     work = load_workbook(path, data_only=True)
     sheet = work["Table 1. Key financial results"]
@@ -242,6 +270,7 @@ def build():
     observations = list(transcribed())
     readers = {
         "historical": historical, "forecast": forecast, "population": population, "annual": annual,
+        "demographics": demographics,
         "cpi": lambda path, release: stats_csv(path, release, {"CPIQ.SE9A": "cpi"}),
         "gdp": lambda path, release: stats_csv(
             path, release, {"SNEA.SG00NAC00B15": "gdp", "SNEA.SG00NAC00B15J": "gdp"}, months=12),

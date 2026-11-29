@@ -17,6 +17,7 @@
         <a href="#spending">Spending</a>
         <a href="#debt">Debt</a>
         <a href="#fiscal">Fiscal balance</a>
+        <a href="#demographics">Population</a>
         <a href="#data">Data</a>
       </nav>
     </div>
@@ -95,6 +96,36 @@
         </div>
         <div id="composition-chart" class="chart composition"></div><p id="composition-note" class="note"></p>
         <div class="figure-footer" data-figure="composition"></div>
+      </section>
+      <section id="demographics" class="figure" aria-labelledby="demographics-heading">
+        <div class="figure-heading">
+          <div><h2 id="demographics-heading">Population &amp; demographics</h2>
+          <p>New Zealand’s estimated resident population, births and deaths, migration, and how the population’s age and fertility have changed.</p></div>
+        </div>
+        <div class="demographic-panel">
+          <h3>Estimated resident population</h3>
+          <p id="population-latest" class="note"></p>
+          <div id="population-chart" class="chart"></div>
+          <div class="figure-footer" data-figure="population"></div>
+        </div>
+        <div class="demographic-panel">
+          <div class="figure-heading">
+            <h3>Population change</h3>
+            <label>Measure<select id="population-change"><option value="natural">Births and deaths</option><option value="migration">Net migration</option></select></label>
+          </div>
+          <p id="population-change-note" class="note"></p>
+          <div id="population-change-chart" class="chart"></div>
+          <div class="figure-footer" data-figure="population-change"></div>
+        </div>
+        <div class="demographic-panel">
+          <div class="figure-heading">
+            <h3>Age and fertility</h3>
+            <label>Measure<select id="population-profile"><option value="median_age">Median age</option><option value="fertility_rate">Total fertility rate</option></select></label>
+          </div>
+          <p id="population-profile-note" class="note"></p>
+          <div id="population-profile-chart" class="chart"></div>
+          <div class="figure-footer" data-figure="population-profile"></div>
+        </div>
       </section>
     </div>
 
