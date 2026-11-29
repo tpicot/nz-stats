@@ -13,7 +13,7 @@
   <header class="masthead">
     <div class="wrap masthead-inner">
       <a class="wordmark" href="#top">The Crown Ledger</a>
-      <nav aria-label="Primary">
+      <nav aria-label="Explore by topic">
         <a href="#demographics">Population</a>
         <a href="#spending">Spending</a>
         <a href="#debt">Debt</a>
@@ -24,8 +24,8 @@
   </header>
   <main id="top" class="wrap">
     <section class="intro" aria-labelledby="title">
-      <h1 id="title">New Zealand’s<br>public finances</h1>
-      <p>Follow New Zealand’s population, government spending, debt and fiscal balance using official Stats NZ and Treasury data.</p>
+      <h1 id="title">New Zealand’s public finances</h1>
+      <p>A chart-led guide to population and the public accounts, using official Stats NZ and Treasury data.</p>
     </section>
 
     <p id="status" role="status">Loading dashboard data…</p>
@@ -96,24 +96,26 @@
           <div class="figure-footer" data-figure="growth"></div>
         </section>
 
-        <section id="size" class="figure">
-          <div class="figure-heading"><div><h3>Size of government</h3><p>Core Crown expenses as a share of GDP, with finance costs shown separately.</p></div></div>
-          <div id="size-chart" class="chart"></div><p class="note">Finance costs follow Treasury’s published expense classification. Forecast vintages show total expenses where a comparable finance-cost breakdown is unavailable.</p>
-          <div class="figure-footer" data-figure="size"></div>
-        </section>
+        <div class="chart-grid">
+          <section id="size" class="figure">
+            <div class="figure-heading"><div><h3>Size of government</h3><p>Core Crown expenses as a share of GDP, with finance costs shown separately.</p></div></div>
+            <div id="size-chart" class="chart"></div><p class="note">Finance costs follow Treasury’s published expense classification. Forecast vintages show total expenses where a comparable finance-cost breakdown is unavailable.</p>
+            <div class="figure-footer" data-figure="size"></div>
+          </section>
 
-        <section id="composition" class="figure">
-          <div class="figure-heading">
-            <div><h3>Spending composition</h3><p>Published functions within annual core Crown expenses.</p></div>
-            <label>Measure<select id="composition-unit"><option value="share">Share of expenses</option><option value="nominal">NZ$ billion</option></select></label>
-          </div>
-          <div id="composition-chart" class="chart composition"></div><p id="composition-note" class="note"></p>
-          <div class="figure-footer" data-figure="composition"></div>
-        </section>
+          <section id="composition" class="figure">
+            <div class="figure-heading">
+              <div><h3>Spending composition</h3><p>Published functions within annual core Crown expenses.</p></div>
+              <label>Measure<select id="composition-unit"><option value="share">Share of expenses</option><option value="nominal">NZ$ billion</option></select></label>
+            </div>
+            <div id="composition-chart" class="chart composition"></div><p id="composition-note" class="note"></p>
+            <div class="figure-footer" data-figure="composition"></div>
+          </section>
+        </div>
 
         <section id="spending-bridge" class="figure">
           <div class="figure-heading">
-            <div><h3>What changed spending</h3><p>Changes in annual core Crown expenses by function, with subtotals around changes in the lead party.</p></div>
+            <div><h3>What changed spending</h3><p>Compare annual expenses by function, with subtotals at the June observations used for government handovers.</p></div>
             <label>Measure<select id="bridge-unit"><option value="nominal">NZ$ billion</option><option value="gdp">Percentage points of GDP</option></select></label>
           </div>
           <div id="bridge-chart" class="chart bridge"></div><p id="bridge-note" class="note"></p>
